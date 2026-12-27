@@ -1,0 +1,33 @@
+# Private working folders (relative to photo-lab)
+/originals/
+/exports/
+/recipes/
+
+# Downloaded settings, including browser-numbered copies
+navi-recipe*.json
+
+# Photos and camera originals
+*.[jJ][pP][gG]
+*.[jJ][pP][eE][gG]
+*.[pP][nN][gG]
+*.[wW][eE][bB][pP]
+*.[aA][vV][iI][fF]
+*.[hH][eE][iI][cC]
+*.[hH][eE][iI][fF]
+*.[tT][iI][fF]
+*.[tT][iI][fF][fF]
+*.[dD][nN][gG]
+*.[rR][aA][wW]
+*.[cC][rR][23]
+*.[aA][rR][wW]
+*.[nN][eE][fF]
+*.[rR][aA][fF]
+
+# Only place intentionally public examples here
+!/assets/**
+
+# macOS and local editor files
+.DS_Store
+._*
+*.swp
+*~
