@@ -107,7 +107,15 @@
   if(asleep){
    // Same 46 × 21 silhouette as the cat on profile.html.
    box(7,37-lift,36,15+lift);box(43,40-lift,10,12+lift)
-   box(53,44,7,4);box(58,44-(t%4>3.45?2:0),2,4)
+   // The base rests on the floor. Only the last few pixels curl and flick.
+   const phase=t%6
+   const twitch=Math.exp(-(((phase-2.55)/.19)**2))+.38*Math.exp(-(((phase-3.02)/.16)**2))
+   const curl=2+Math.round(1.2*Math.sin(t*Math.PI/2)+6*twitch)
+   box(51,47,8,5)
+   box(59,48,7,4)
+   box(64,48-Math.round(curl*.28),5,4)
+   box(67,48-Math.round(curl*.6),5,4)
+   box(70-Math.round(twitch*2),48-curl,4,4)
    box(15,31-lift,8,6);box(35,31-lift,8,6)
    box(15,43-lift,7,2,eye);box(32,43-lift,7,2,eye)
   }else{
@@ -161,7 +169,7 @@
   if(love)heart(28,1+Math.round(Math.sin(t*5)))
   else if(asleep){
    const a=Math.round(Math.sin(t*2)*2)
-   z(flip?13:48,23-a);z(flip?4:57,15-a)
+   z(flip?16:46,21-a);z(flip?7:55,13-a)
   }
  }
  let elapsed=0,last=-1,petAt=-5000
