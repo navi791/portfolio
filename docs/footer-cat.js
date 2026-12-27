@@ -15,6 +15,74 @@
  c.style.cssText='display:block;width:100%;height:auto;image-rendering:pixelated;filter:drop-shadow(0 1px 1px #10172a99)'
  cat.append(c);host.append(cat)
  const g=c.getContext('2d'),motion=matchMedia('(prefers-reduced-motion: reduce)')
+ // Same coordinates as the LAN vignette. Keep the hit target over the cat.
+ const scene=document.createElement('canvas')
+ scene.width=232;scene.height=60
+ scene.setAttribute('aria-hidden','true')
+ scene.style.cssText='position:absolute;bottom:12px;image-rendering:pixelated;pointer-events:none;display:none'
+ host.append(scene)
+ function cable(t,love){
+  const g=scene.getContext('2d')
+  g.clearRect(0,0,232,60)
+  g.save();g.translate(0,-12)
+  const fur='#d5daef',ink='#555e78',shade='#acb7d8',lav=document.body.classList.contains('dark')?'#c9baf8':'#8062c7',blue='#76d9ff'
+  function b(x,y,w,h,col=fur){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)}
+  function line(x,y,X,Y,w,col){const n=Math.max(1,Math.ceil(Math.hypot(X-x,Y-y)));for(let i=0;i<=n;i++)b(x+(X-x)*i/n,y+(Y-y)*i/n,w,w,col)}
+  const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
+  function seq(...a){for(let i=2;i<a.length;i+=2)if(t<=a[i])return a[i-1]+(a[i+1]-a[i-1])*ease((t-a[i-2])/(a[i]-a[i-2]));return a.at(-1)}
+  // A loose plug lying flat. Each horizontal movement is driven by the paw.
+  const push=seq(0,0,4.0,0,4.33,4,6.33,4,6.60,7,10,7,10.8,0)
+  const tip=143-push
+  const low=seq(0,0,1.9,0,2.65,4,3.25,2,4.3,5,5.4,2,6.66,6,7.5,3,8.7,9,9.45,11,10.8,7,11.6,6,13,8,14.4,0)
+  const reach=seq(0,0,3,0,4,1,4.7,1,5.35,0,5.7,0,6.33,1,6.78,1,7.5,0,8.8,0,9.9,1,12.4,1,13.5,0)
+  const pawLift=seq(0,0,3,0,3.5,11,4,0,4.7,0,4.95,7,5.35,0,5.7,0,6.03,9,6.33,0,6.78,0,7.15,6,7.5,0,8.8,0,9.35,13,9.9,0,12.4,0,12.9,9,13.5,0)
+  const hug=seq(0,0,8,0,9.8,1,12.5,1,14,0)
+  const x=152-5*reach-9*hug,y=40+low
+  const flick=Math.sin(t*4)*2
+  g.save()
+  g.globalAlpha=clamp(Math.min(t,16-t)*2)
+  b(8,54,60,18,'#374465');b(11,57,54,11,'#11182c')
+  for(let i=0;i<5;i++)b(15+i*8,61,4,3,Math.sin(t*7+i*19.4)>.15?(i%2?lav:blue):'#32415e')
+  b(55,59,8,7,ink);b(56,60,6,5,blue)
+  const py=68
+  for(let i=0;i<=160;i++){
+   const a=i/160
+   const xx=58+(tip-72)*a
+   const yy=62+7*ease(a*4)-(3+push*.85)*Math.sin(Math.PI*clamp((a-.36)/.55))**2-2*ease((a-.87)/.13)
+   b(xx,yy,3,3,'#3878ae');b(xx,yy,2,2,blue)
+  }
+  b(tip-17,py-3,8,7,'#499ddd');b(tip-14,py-4,6,8,blue)
+  b(tip-9,py-4,10,8,'#a8cee7');b(tip-8,py-3,8,6,'#567b9e');b(tip-10,py-7,4,2);b(tip-7,py-6,4,2)
+  for(let j=0;j<3;j++)b(tip-4+j*2,py-3,1,5,'#ffdc95')
+  b(tip-8,py-1,4,1,'#e5f7ff')
+  g.restore()
+  const base=61-3*hug
+  const tail=185
+  b(tail,base,13,5);b(tail+10,base-5,6,8);b(tail+12,base-11,6,9);b(tail+12+Math.min(0,flick),base-15,6+Math.abs(flick),6);b(tail+12+flick,base-19,6,5)
+  b(157-13*hug,51,31+13*hug,15)
+  b(181,57,10,15)
+  b(166,65,21,7);b(179,64,2,8,shade)
+  b(155,64,12,8-4*reach)
+  const px=155+(tip-155-7*hug)*reach
+  const pY=66-pawLift-3*reach
+  line(162,59,px+2,pY,6,fur);b(px,pY,9,6)
+  b(x,y,36,15);b(x+8,y-6,8,6);b(x+28,y-6-((t>1.9&&t<2.3)||(t>10&&t<10.3)?2:0),8,8)
+  for(const v of [8,25]){
+  const u=x+v
+  if(t<1.4||t>14.7||(t>4.5&&t<4.72)||(t>8.42&&t<8.6))b(u,y+7,7,2,ink)
+  else if(t>10.85&&t<12.8){b(u,y+6,6,2,ink);b(u-1,y+8,2,2,ink);b(u+5,y+8,2,2,ink)}
+  else b(u+(t<2||t>13.8?1:-2),y+6,4,6,ink)
+  }
+  if(love||(t>10.9&&t<12.65)) ['0110110','1111111','1111111','0111110','0011100','0001000'].forEach((row,j)=>[...row].forEach((v,i)=>{if(+v)b(x+10+i*2,y-22+j*2+Math.sin(t*5),2,2,'#ffa4bf')}))
+  for(const start of [1.8,4.05,6.4,9.95]){
+   const a=t-start
+   if(a>0&&a<.46){const X=start===1.8?153:tip-7
+   for(let i=0;i<3;i++){const q=i*.76-2.6,r=a*18+3
+   line(X+Math.cos(q)*r,52+Math.sin(q)*r,X+Math.cos(q)*(r+4),52+Math.sin(q)*(r+4),2,lav)}
+   }
+  }
+  g.restore()
+ }
  function draw(pose,t,flip,love,travel){
   g.clearRect(0,0,84,52)
   const fur='#d5daef',eye='#555e78',shade='#acb7d8',glow=document.body.classList.contains('dark')?'#e4d9ff':'#7854bf'
@@ -96,7 +164,7 @@
    z(flip?13:48,23-a);z(flip?4:57,15-a)
   }
  }
- let start=performance.now(),last=-1,petAt=-5000,pausedAt=null
+ let elapsed=0,last=-1,petAt=-5000
  const night=new Date().getHours()<6
  const nap=night?18:4
  let frame=0,visible=!('IntersectionObserver' in window)
@@ -105,12 +173,16 @@
   if(document.hidden||!visible)return
   const reduced=motion.matches
   if(reduced||now-last>=80||last<0){
+   if(last>=0&&!reduced)elapsed+=Math.max(0,now-Math.max(last,petAt+1700))
    last=now
    const love=now-petAt<1700
    const width=host.clientWidth,size=width<550?54:68
    const space=Math.max(0,width-size),home=Math.round(space*.85)
    const stride=Math.min(56,Math.floor(space*.32*68/size))
-   const s=((pausedAt??now)-start)/1000%(nap+37)
+   const cycle=nap+37
+   const clock=(elapsed/1000+2*cycle-2)%(2*cycle+16)
+   const play=!reduced&&clock>=2*cycle
+   const s=elapsed<2000?nap+1:clock%cycle
    let pose='sleep',flip=false,travel=0,position=home
    if(!reduced&&s>=nap){
     const u=s-nap
@@ -126,17 +198,26 @@
      pose=(leg<4||(leg>=7&&leg<11))?'walk':'sit'
     }else{pose=u<35?'sit':'stretch'}
    }
-   if(pausedAt!==null&&!love){start+=now-pausedAt;pausedAt=null}
+   scene.style.display=play?'block':'none'
+   c.style.visibility=play?'hidden':'visible'
+   if(play){
+    const scale=Math.min(size/68,width/232)
+    const offset=Math.max(0,Math.min(width-232*scale,home-142*scale))
+    scene.style.width=Math.round(232*scale)+'px'
+    scene.style.left=Math.round(offset)+'px'
+    position=offset+142*scale
+    cable(clock-2*cycle,love)
+   }
    cat.style.width=Math.round(size*84/68)+'px'
    cat.style.left=Math.round(position-8*size/68)+'px'
-   draw(love?'sit':pose,reduced?1:now/1000,flip,love,travel)
+   if(!play)draw(love?'sit':pose,reduced?1:now/1000,flip,love,travel)
   }
   if(!reduced)frame=requestAnimationFrame(tick)
  }
  function refresh(){cancelAnimationFrame(frame);last=-1;tick(performance.now())}
  let timer
  cat.onclick=()=>{
-  petAt=performance.now();pausedAt??=petAt
+  petAt=performance.now()
   clearTimeout(timer);timer=setTimeout(refresh,1750);refresh()
  }
  motion.addEventListener('change',refresh)
