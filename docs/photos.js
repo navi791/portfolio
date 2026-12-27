@@ -95,12 +95,13 @@ window.portfolioPhotos = [
     "date": "2026-02-16"
   },
   {
-    "src": "photos/2026-02-11_%23%E6%99%AF%E8%89%B2%23JANOG59.jpg",
+    "src": "photos/2026-02-11_%40%E5%A4%A7%E9%98%AA%E5%BA%9C%23%E6%99%AF%E8%89%B2%23JANOG59.jpg",
     "tags": [
       "景色",
       "JANOG59"
     ],
-    "date": "2026-02-11"
+    "date": "2026-02-11",
+    "location": "大阪府"
   },
   {
     "src": "photos/2026-02-11%23%E9%89%84%E9%81%93.jpg",
