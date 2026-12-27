@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>navi | ネットワークエンジニア志望</title>
+<meta name="description" content="中京大学で情報工学を学ぶnaviのポートフォリオ。イベントネットワークの構築、大学祭Wi-Fiの運用、機能安全通信の研究を紹介します。">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.8 system-ui,"Hiragino Sans","Yu Gothic",sans-serif;color:#192139;background:#fcfcff}
+.wrap{width:min(940px,90%);margin:auto}
+header,footer,.mode,.brand{display:flex;align-items:center}
+header,footer{justify-content:space-between;padding:20px 0}
+header{border-bottom:1px solid #e5e6f1}
+a{color:#5945ad;text-underline-offset:4px}
+a:hover{color:#332078}
+a:focus-visible{outline:3px solid #8d79df;outline-offset:4px}
+.brand{font:bold 22px monospace;letter-spacing:-1px;gap:9px;color:#171f39;text-decoration:none}
+.brand b{border-radius:9px;color:white;background:#6c52d7;font:700 17px/32px monospace;text-align:center;width:32px}
+.mode{background:#eeedf7;padding:4px;border-radius:12px;gap:2px;font-size:14px}
+.mode>*{padding:4px 15px;color:#58576b;text-decoration:none}
+.mode span{background:white;border-radius:9px;box-shadow:0 1px 4px #1820481a;color:#50409a;font-weight:650}
+.hero{display:grid;grid-template-columns:1.45fr 1fr;align-items:center;gap:44px;padding:46px 0}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(36px,5vw,52px);line-height:1.15;letter-spacing:-.035em}
+.school{font-size:15px;color:#555f79;margin:6px 0 17px}
+.hero p:last-child{max-width:30em}
+.art{width:100%;display:block;border-radius:20px}
+section{padding:26px 0;border-top:1px solid #dedfec}
+h2{font-size:21px;letter-spacing:.03em;margin:0 0 16px}
+article{display:grid;grid-template-columns:28% 1fr;gap:15px}
+article+article{margin-top:22px}
+h3{font-size:17px}
+small{display:block;color:#6855b4;font-size:14px}
+p{color:#364058}
+.details{display:grid;grid-template-columns:1.7fr 1fr;gap:42px;margin-top:6px}
+ul{margin:0;padding:0;list-style:none;color:#364058}
+footer{border-top:1px solid #dedfec;font-size:14px}
+.zz{animation:nap 3.8s ease-in-out infinite}
+.port{animation:traffic var(--cycle) steps(1,end) var(--offset) infinite;fill:currentColor}
+@keyframes nap{50%{transform:translateY(-4px);opacity:.6}}
+@keyframes traffic{
+  0%,36%,77%{opacity:.62;filter:none}
+  8%,26%,65%{opacity:1;filter:drop-shadow(0 0 1.3px currentColor)}
+  18%,56%,89%{opacity:.23;filter:none}
+  48%,95%{opacity:1;filter:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(max-width:710px){
+header{padding:14px 0}.mode>*{padding:4px 9px}.brand{font-size:18px;gap:6px}
+.hero{display:block;position:relative;padding:28px 0 24px}
+.hero>div{padding-top:4px}.school{font-size:14px;max-width:55%;margin:8px 0 20px}
+.art{position:absolute;right:0;top:28px;width:41%;max-width:150px;border-radius:12px}
+article,.details{display:block}article p{margin-top:6px}
+section{padding:20px 0}h2{margin-bottom:12px}.details{margin-top:0}
+}
+@media(max-width:350px){.brand b{display:none}.mode>*{padding:4px 7px}}
+@media print{@page{size:A4;margin:15mm}body{font-size:11pt;background:white}.mode,footer{display:none}.wrap{width:100%}.hero{padding:22px 0;display:grid}.art{position:static;width:100%;max-width:100%}.school{max-width:none}section{break-inside:avoid;padding:15px 0}article{display:grid}article+article{margin-top:12px}.details{display:grid}}
+ .tech{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.tech li{font-size:13px;line-height:1.65;background:#efedfa;color:#53468d;border-radius:6px;padding:2px 9px}
+.lab{font-size:14px;color:#62559a;margin:3px 0 9px}
+.lab a{display:inline-block}
+.details h3{line-height:1.55}
+@media print{.hero{padding:12px 0}article+article{margin-top:12px}section{padding:14px 0}h2{margin-bottom:10px}.tech li{padding:0 6px}}
+</style>
+</head>
+<body><div class="wrap">
+<header><a class="brand" href="index.html"><b>&gt;_</b>navi.log</a>
+<nav class="mode" aria-label="表示切替"><a href="index.html">SNS</a><span aria-current="page">Portfolio</span></nav></header>
+<main>
+<div class="hero">
+<div><h1>navi .</h1><p class="school">中京大学 工学部 情報工学科</p>
+<p>ネットワークエンジニアを目指しています。学内のプロジェクトや学外のイベントで、コアルータの設計・構築から来場者向けWi-Fiの提供まで経験しました。</p></div>
+<svg class="art" viewBox="0 0 160 96" role="img" aria-label="星空の下、ネットワークスイッチの上で眠る猫" shape-rendering="crispEdges">
+<path fill="#10172a" d="M0 0h160v96H0z"/>
+<path fill="#202c46" d="M0 77h160v19H0z"/>
+<path fill="#d4def9" d="M12 12h2v2h-2zM47 8h2v2h-2zM96 18h2v2h-2zM18 36h2v2h-2zM148 35h2v2h-2z"/>
+<path fill="#c9baf8" d="M125 10h10v6h-6v10h-11v-6h7z"/>
+<path class="zz" fill="#c9baf8" d="M111 31h4v1l-3 3h3v1h-4v-1l3-3h-3zM119 31h4v1l-3 3h3v1h-4v-1l3-3h-3z"/>
+<path fill="#d5daef" d="M62 59V44h8v-6h8v6h12v-6h8v9h10v4h7v4h-7v4z"/>
+<path fill="#555e78" d="M70 50h7v2h-7zM87 50h7v2h-7z"/>
+<path fill="#34405a" d="M45 59h75v18H45z"/><path fill="#111b2e" d="M49 63h67v10H49z"/>
+<rect class="port" x="54" y="66" width="4" height="3" style="color:#c9bafc;--cycle:2.8s;--offset:-0.18s"/>
+<rect class="port" x="62" y="66" width="4" height="3" style="color:#80d6fc;--cycle:1.95s;--offset:-0.9s"/>
+<rect class="port" x="70" y="66" width="4" height="3" style="color:#80d6fc;--cycle:2.45s;--offset:-1.7s"/>
+<rect class="port" x="78" y="66" width="4" height="3" style="color:#c9bafc;--cycle:3.35s;--offset:-0.11s"/>
+<rect class="port" x="86" y="66" width="4" height="3" style="color:#80d6fc;--cycle:2.15s;--offset:-0.49s"/>
+<rect class="port" x="94" y="66" width="4" height="3" style="color:#80d6fc;--cycle:2.65s;--offset:-2.1s"/>
+<rect class="port" x="102" y="66" width="4" height="3" style="color:#c9bafc;--cycle:3.7s;--offset:-2.7s"/>
+</svg></div>
+<section><h2>ネットワークの構築・運用と学外活動</h2>
+<article>
+  <div>
+    <h3>IWSC2026 in 静岡</h3>
+    <small>L2・L3 / Backbone チーム</small>
+  </div>
+  <div>
+    <p>会場ネットワークのコアスイッチとフロアスイッチの設計・構築を担当しました。NeGI NOCのL2・L3チームを代表して登壇し、会場ネットワークの構成と構築の流れを紹介しました。</p>
+    <ul class="tech" aria-label="関連技術"><li>FS</li><li>Dual Stack</li><li>IPv6</li><li>DHCPリレー</li></ul>
+    <div class="iwsc-links" style="display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-top:8px">
+      <a href="https://internetweek.jp/sc-shizuoka/archives/program#:~:text=C15%20Internet%20Week%20Showcase" target="_blank" rel="noopener noreferrer">公式プログラム（C15）</a>
+      <a href="https://www.nic.ad.jp/ja/materials/iw/sc-shizuoka/proceedings/c15/c15-neginoc.pdf" target="_blank" rel="noopener noreferrer">登壇資料（PDF）</a>
+      <a href="https://blog.nic.ad.jp/2026/11978/" target="_blank" rel="noopener noreferrer">活動報告（JPNIC Blog）</a>
+    </div>
+  </div>
+</article>
+<article><div><h3>ChuNOG 8</h3><small>L2・L3 / Backbone チーム</small></div><div><p>主に会場ネットワークのコアルータの設計・構築を担当しました。</p><ul class="tech" aria-label="関連技術"><li>VyOS</li><li>BGP</li><li>Dual Stack</li><li>Firewall</li></ul></div></article>
+<article><div><h3>大学祭 Free Wi-Fi</h3><small>L2・L3 / Backbone チーム</small></div><div><p>イベントでのネットワーク運用経験を生かし、学内のメンバーと来場者向けの無料Wi-Fiを提供しました。</p><ul class="tech" aria-label="関連技術"><li>Aruba AP</li><li>Cisco IOS</li><li>VyOS</li></ul></div></article>
+<article><div><h3>JANOG 59</h3><small>APチーム(フェニックスプラザ)</small></div><div><p>端末が無線LANに接続するまでの仕組みを実践で学ぶため、アクセスポイントを担当するAPチームに参加しています。</p><ul class="tech" aria-label="関連技術"><li>無線LAN</li><li>アクセスポイント</li><li>OpenRoaming</li></ul></div></article>
+<article><div><h3>ConvivialNet</h3><small>2026年度サブリーダー</small><div class="cn-links" style="display:flex;flex-wrap:wrap;gap:0 16px;font-size:14px;margin-top:4px"><a href="https://www.convivial.ne.jp/index.php" target="_blank" rel="noopener noreferrer" aria-label="ConvivialNet 公式サイト（新しいタブ）">公式サイト</a><a href="https://x.com/ConvivialNet" target="_blank" rel="noopener noreferrer" aria-label="ConvivialNet 公式X（新しいタブ）">公式X</a></div></div><div><p>ネットワークとサーバの運用を担当しています。プログラミング部との共同開発では、バックエンドも担当しました。</p></div></article>
+</section>
+<div class="details">
+<section><h2>研究テーマ</h2>
+<h3>機能安全通信における暗号方式の誤り伝搬特性の調査と考察</h3>
+<p class="lab"><a href="https://www.chukyo-u.ac.jp/educate/secu/information/professor.html#:~:text=高信頼ネットワークシステム研究室" target="_blank" rel="noopener noreferrer" aria-label="高信頼ネットワークシステム研究室（中京大学の教員紹介）">高信頼ネットワークシステム研究室</a>
+</section>
+<section><h2>取得資格</h2><ul><li>ITパスポート</li><li>情報セキュリティマネジメント</li><li>生成AIパスポート</li></ul></section>
+</div></main>
+<footer><a href="https://github.com/navi791">GitHub / navi791</a><a href="index.html#blog">技術ブログを読む</a></footer>
+</div></body></html>
