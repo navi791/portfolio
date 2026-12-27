@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>navi. photo lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10111c;color:#f4f3fc;font:15px/1.6 system-ui,'Hiragino Sans',sans-serif;color-scheme:dark;--line:#34354a;--violet:#c0aaff;--muted:#b5b6cc}
+button,input,select,a{font:inherit;color:inherit}button,select,.btn{cursor:pointer;border:1px solid #414258;background:#242536;padding:8px 14px;border-radius:9px;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px}button:hover,.btn:hover,select:hover{border-color:var(--violet)}button:disabled{opacity:.42;cursor:default}input{accent-color:var(--violet)}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #e2c8ff;outline-offset:3px}.active,.primary{background:var(--violet);color:#201632;border-color:transparent;font-weight:650}
+header,.row,.actions,.tabs,.choices,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding:16px 3vw;justify-content:space-between;background:#151623}
+.logo{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:700;letter-spacing:-.7px}
+.logo svg{width:32px;color:var(--violet)}.logo span{color:var(--violet)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;padding:22px 3vw;max-width:1680px;margin:auto}
+aside{border:1px solid var(--line);background:#191a2a;border-radius:16px;overflow:hidden;align-self:start}
+.stage{position:relative;background:#090a11;border-radius:14px;display:flex;align-items:center;justify-content:center;height:clamp(320px,58vh,900px);overflow:hidden;border:1px solid var(--line)}
+.stage.over{outline:2px dashed var(--violet)}
+canvas{display:block;width:100%;height:100%;object-fit:contain}
+.work{min-width:0}.tools,.row{justify-content:space-between}.tools{margin-bottom:12px}
+#name{font-size:14px;overflow-wrap:anywhere}.muted,small{color:var(--muted);font-size:13px}
+.tools button,.tabs button{background:none;border-color:transparent;min-height:34px;padding:4px 10px}
+.tools button.active,.tabs button.active{background:#393451;color:#e1d6ff}
+.choices{gap:4px;background:#1b1c29;border-radius:10px;padding:3px}
+.sec{padding:18px 20px}h2,p{margin:0}h2{font-size:16px;font-weight:650}
+.tabs{margin:0 0 17px;gap:3px;background:#10111c;padding:4px;border-radius:10px}.tabs button{flex:1;padding:6px 5px}
+.slider{display:block;margin:15px 0;font-size:14px}output{font:14px ui-monospace,monospace;color:var(--violet)}
+input[type=range]{width:100%;margin:6px 0 0;cursor:pointer;height:18px}
+.preset{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:10px}
+.preset button{display:block;min-width:0;padding:4px 4px 6px;background:#1c1e2e;font-size:13px;font-weight:500;color:var(--muted)}
+.preset button.active{border-color:var(--violet);color:#e0d4ff;background:#302947}
+.preset canvas{border-radius:6px;height:64px;object-fit:cover;margin-bottom:6px}
+#message{margin:10px 0 16px;min-height:22px;font-size:14px;color:#bebcd2;overflow-wrap:anywhere}
+#splitBox{padding:6px 0}#splitBox input{margin:0}#controls{min-height:298px}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+input:not([type=range]):not([type=file]){border:1px solid #414258;background:#10121e;padding:9px;border-radius:8px;min-width:0;width:100%;font-size:16px}
+.field{display:block;font-size:14px;margin:10px 0;color:#d5d6e7}.field input,.field select{display:block;margin-top:4px;width:100%}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair>*{min-width:0}
+.wide{width:100%;margin-top:8px}
+#fileName{display:block;overflow-wrap:anywhere}details{margin-top:14px;font-size:14px}summary{cursor:pointer;color:var(--muted)}
+[hidden]{display:none!important}
+#privacy{margin:20px 0;color:var(--muted);font-size:13px}
+@media(min-width:921px){.work{position:sticky;top:12px;align-self:start}}
+@media(max-width:920px){main{display:block;padding:14px 3vw}.stage{height:42vh;height:42svh}.work{margin-bottom:14px}.preset canvas{height:45px}.preset{gap:5px}#privacy{margin:8px 0}#controls{min-height:0}.tools{gap:5px}.sec{padding:15px}.actions{gap:6px}header{padding:12px 3vw}.logo{font-size:18px}.logo svg{width:26px}.actions button{padding:7px 10px;font-size:13px}.preset button{font-size:12px;padding:3px}.choices{margin-left:auto}.tools button{font-size:13px}.pair{gap:8px}#message{margin-bottom:8px}#name{font-size:13px}}
+@media(max-width:520px){header .logo{font-size:16px;gap:5px}header .actions button{padding:5px 8px;min-height:35px}.work{display:contents}.stage{position:sticky;top:0;z-index:2;height:34svh}#privacy{margin:12px 0}.preset{margin-bottom:16px}#name{width:100%}#info{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;max-width:100%}}
+#report,#fileName{overflow-wrap:anywhere}#info{min-width:0}#photo.movable{cursor:grab;touch-action:none}#photo.movable:active{cursor:grabbing}#crop{margin:0 0 14px}#frameSize{color:var(--muted)}#film{width:100%}</style></head>
+<body><header><div class="logo"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="16" cy="16" r="14"/><path d="m6 7 16 0 8 14M2 18 9 7m-4 17h16l7-12M11 3l-5 10 9 16M20 3l6 10-8 16"/></svg><div>navi. <span>photo lab</span></div></div>
+<div class="actions"><input type="file" id="pick" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif" hidden><button id="open" class="primary">写真を開く</button><button id="jump">書き出し</button></div></header>
+<main><section class="work">
+<div class="tools"><div id="info"><div id="name">踏切の夜 · デモイラスト</div><div id="size" class="muted"></div></div><div class="choices" id="modes"></div></div>
+<div class="stage" id="drop"><canvas id="photo" aria-label="写真のプレビュー"></canvas></div>
+<div id="splitBox" hidden><input aria-label="左右の比較位置" type="range" id="split" value="50" min="0" max="100"><div class="row muted"><span>左：元の写真</span><span>右：加工後</span></div></div>
+<p id="message" role="status">写真を開くか、ここにドラッグ＆ドロップしてね。</p>
+<div class="row"><h2>プリセット</h2><button id="original">加工をリセット</button></div>
+<div class="preset" id="presets"></div>
+<p id="privacy">画像はこの端末で処理します。外部への送信や元画像の変更はありません。</p>
+</section>
+<aside><div class="sec">
+<details id="crop"><summary>トリミング　<small id="frameSize"></small></summary>
+<label class="field">縦横比<select id="aspect"><option value="0">元の比率</option><option value="1">1：1</option><option value="0.8">4：5</option><option value="0.75">3：4</option><option value="1.33333333">4：3</option><option value="1.5">3：2</option><option value="0.66666667">2：3</option><option value="1.77777778">16：9</option><option value="0.5625">9：16</option></select></label>
+<label class="slider"><span class="row">拡大率<output id="magnification"></output></span><input id="zoom" type="range" min="100" max="400" value="100"></label>
+<label class="slider">左右の位置<input type="range" id="panX" step="0.1" value="50"></label>
+<label class="slider">上下の位置<input type="range" id="panY" step="0.1" value="50"></label>
+<p class="muted">拡大すると写真をドラッグして位置を調整できます。</p>
+<button id="uncrop">切り抜きを解除</button></details>
+<label class="field">フィルム<select id="film"><option value="0">なし</option><option value="1">Honey 200　蜂蜜色の光</option><option value="2">Mist 160　淡い青緑</option><option value="3">Neon 800　夜の青と朱色</option><option value="4">Sepia 100　古い印画紙</option><option value="5">Silver 400　銀色のモノクロ</option></select></label>
+<label class="slider"><span class="row">フィルムの強さ<output id="mixText"></output></span><input type="range" id="mix" value="80" min="0" max="100"></label></div><hr>
+<div class="sec"><div class="tabs" id="tabs"></div><div id="controls"></div>
+<div class="row"><button id="save">設定を保存</button><button id="restore">設定を呼び出す</button></div>
+<details><summary>設定の持ち運び</summary><div class="actions"><button id="json">JSONを保存</button><button id="load">JSONを開く</button><input type="file" accept=".json" id="import" hidden></div></details>
+</div><hr>
+<section class="sec" id="export"><h2>書き出し</h2>
+<label class="field">撮影日（任意）<input type="date" id="date"></label>
+<label class="field">タイトル（任意）<input id="title" maxlength="55" placeholder="帰り道"></label>
+<label class="field">タグ（空白・カンマ区切り）<input id="tags" maxlength="65" placeholder="日常 鉄道 夜景"></label>
+<div class="pair"><label class="field">形式<select id="format"><option value="webp">WebP</option><option value="jpeg">JPEG</option></select></label><label class="field">長辺<select id="limit"><option>1200</option><option selected>2048</option><option>3072</option><option>4096</option></select></label></div>
+<label class="slider"><span class="row">画質<output id="qualityText">92%</output></span><input id="quality" type="range" value="92" min="50" max="100"></label>
+<small id="fileName"></small><button id="download" class="primary wide">画像を保存</button>
+<div id="report" role="status" class="muted"></div><a class="btn wide" id="retry" hidden>保存し直す</a>
+</section></aside></main>
+<script>
+function surface(w,h){
+  const c=document.createElement('canvas');c.width=w;c.height=h;return c
+}
+function release(c){c.width=c.height=1}
+function resizePhoto(src,limit,rect){
+  const sw=rect?.w||src.naturalWidth||src.width,sh=rect?.h||src.naturalHeight||src.height
+  const ratio=Math.min(1,limit/Math.max(sw,sh))
+  const out=surface(Math.max(1,Math.round(sw*ratio)),Math.max(1,Math.round(sh*ratio)))
+  const g=out.getContext('2d')
+  g.imageSmoothingQuality='high'
+  g.fillStyle='#fff';g.fillRect(0,0,out.width,out.height)
+  g.drawImage(src,rect?.x||0,rect?.y||0,sw,sh,0,0,out.width,out.height)
+  return out
+}
+// Downsample the light mask and apply a separable box filter twice.
+function diffuse(src,w,h,r){
+  const data=src.data,tmp=new Float32Array(data.length)
+  for(let pass=0;pass<2;pass++){
+    for(let axis=0;axis<2;axis++){
+      const n=axis?h:w,rows=axis?w:h,step=axis?4*w:4
+      const a=axis?tmp:data,b=axis?data:tmp
+      for(let row=0;row<rows;row++)for(let ch=0;ch<3;ch++){
+        const base=(axis?row*4:row*w*4)+ch
+        let sum=0
+        for(let i=-r;i<=r;i++)sum+=a[base+Math.min(n-1,Math.max(i,0))*step]
+        for(let i=0;i<n;i++){
+          b[base+i*step]=sum/(2*r+1)
+          sum+=a[base+Math.min(n-1,i+r+1)*step]-a[base+Math.max(0,i-r)*step]
+        }
+      }
+    }
+  }
+}
+function renderPhoto(src,s){
+  const w=src.width,h=src.height,k=Math.max(w,h)/1200,rad=Math.PI/180
+  const out=surface(w,h),g=out.getContext('2d',{willReadFrequently:true})
+  const dir=s.angle*rad,dx=Math.cos(dir),dy=Math.sin(dir)
+  const n=(s.blur||s.shake||s.twist)?Math.min(39,7+2*Math.ceil((s.blur+s.shake+s.twist*10)/3)):1
+  const path=[]
+  // Simulate integration along a short exposure, keeping one repeatable camera trajectory.
+  for(let i=0;i<n;i++){
+    let t=n===1?0:i/(n-1)-.5
+    const along=s.blur*t+s.shake*(.31*Math.sin(6*t)+.1*Math.sin(16*t))
+    const across=s.shake*(.25*Math.cos(7*t)+.11*Math.sin(15*t))
+    path.push({x:k*(along*dx-across*dy),y:k*(along*dy+across*dx),a:rad*(s.rotate+s.twist*t)})
+  }
+  if(s.ghost)path.push({x:k*s.ghost*dx,y:k*s.ghost*dy,a:rad*s.rotate,echo:true})
+  // One common crop for all samples. Cover the corners even in portrait orientation.
+  let zoom=1
+  for(const {x,y,a} of path){
+    const c=Math.abs(Math.cos(a)),b=Math.abs(Math.sin(a))
+    zoom=Math.max(zoom,((w+2*Math.abs(x))*c+(h+2*Math.abs(y))*b)/w,((h+2*Math.abs(y))*c+(w+2*Math.abs(x))*b)/h)
+  }
+  if(zoom>1)zoom+=2/Math.min(w,h)
+  path.forEach(({x,y,a,echo},i)=>{
+    g.setTransform(1,0,0,1,w/2+x,h/2+y);g.rotate(a);g.scale(zoom,zoom)
+    g.globalAlpha=echo ? 0.22 : 1/(i+1)
+    g.drawImage(src,-w/2,-h/2)
+  })
+  g.resetTransform();g.globalAlpha=1
+  if(s.soft||s.bloom){
+    const sw=Math.max(1,Math.round(w/(4*k))),sh=Math.max(1,Math.round(h/(4*k)))
+    const sm=surface(sw,sh),m=sm.getContext('2d',{willReadFrequently:true})
+    m.drawImage(out,0,0,sw,sh)
+    const base=m.getImageData(0,0,sw,sh)
+    if(s.soft){
+      const img=m.getImageData(0,0,sw,sh)
+      diffuse(img,sw,sh,1);m.putImageData(img,0,0)
+      g.globalAlpha=s.soft/140;g.drawImage(sm,0,0,w,h)
+    }
+    if(s.bloom){
+      const d=base.data
+      for(let i=0;i<d.length;i+=4){
+        const weight=Math.max(0,(Math.max(d[i],d[i+1],d[i+2])-153)/102)
+        for(let j=0;j<3;j++)d[i+j]*=weight
+      }
+      diffuse(base,sw,sh,4);m.putImageData(base,0,0)
+      g.globalCompositeOperation='screen';g.globalAlpha=s.bloom/100;g.drawImage(sm,0,0,w,h)
+    }
+    g.globalAlpha=1;g.globalCompositeOperation='source-over';release(sm)
+  }
+  const mix=s.film?s.mix/100:0
+  if(mix||s.grain||s.temp||s.sat||s.ev||s.vignette||s.fringe){
+    const img=g.getImageData(0,0,w,h),d=img.data,exp=2**s.ev,shift=s.fringe*k
+    const row=new Uint8ClampedArray(w*4)
+    let state=74829
+    for(let y=0;y<h;y++){
+      const yy=(y/h-.5)**2
+      if(shift)row.set(d.subarray(y*w*4,(y+1)*w*4))
+      for(let x=0;x<w;x++){
+        const i=(y*w+x)*4
+        let r=d[i],green=d[i+1],b=d[i+2]
+        if(shift){
+          const a=Math.min(w-1,x+shift),z=Math.max(0,x-shift),u=Math.floor(a),v=Math.ceil(z)
+          r=row[u*4]+(row[Math.min(w-1,u+1)*4]-row[u*4])*(a-u)
+          b=row[v*4+2]+(row[Math.max(0,v-1)*4+2]-row[v*4+2])*(v-z)
+        }
+        const lum=.2126*r+.7152*green+.0722*b
+        const f=exp*(1-s.vignette*.018*((x/w-.5)**2+yy))
+        state=(Math.imul(state,1664525)+1013904223)>>>0
+        const noise=((state&255)+((state>>>16)&255)-255)*s.grain*.0024
+        let R=(r+(r-lum)*s.sat/100+s.temp*.39)*f
+        let G=(green+(green-lum)*s.sat/100)*f
+        let B=(b+(b-lum)*s.sat/100-s.temp*.44)*f
+        let grain=noise
+        if(mix){
+          const L=.25*R+.65*G+.1*B,t=Math.max(0,Math.min(1,L/255))
+          let u,v,q
+          switch(s.film){
+            case 1:u=R*.99+11+9*t;v=G*.95+8;q=B*.84+9;break
+            case 2:u=R*.71+.11*L+25;v=G*.76+.1*L+30;q=B*.74+.1*L+34;break
+            case 3:u=R*1.12-14+24*t;v=G*1.04-3;q=B*.99+31-44*t;break
+            case 4:u=L*.99+23;v=L*.87+16;q=L*.69+13;break
+            case 5:u=v=q=L*1.18-20;break
+          }
+          R+=(u-R)*mix;G+=(v-G)*mix;B+=(q-B)*mix
+          grain+=((state>>>8&255)-127)*[0,.026,.012,.062,.039,.075][s.film]*mix
+        }
+        d[i]=R+grain;d[i+1]=G+grain;d[i+2]=B+grain
+      }
+    }
+    g.putImageData(img,0,0)
+  }
+  return out
+}
+// An original illustration for trying the controls before opening a file.
+function example(){
+ const c=surface(1200,840),g=c.getContext('2d')
+ let seed=7
+ const rnd=n=>Math.floor((seed=seed*16807%2147483647)*n/2147483647)
+ function rect(x,y,w,h,color){g.fillStyle=color;g.fillRect(x,y,w,h)}
+ function line(x,y,a,b,w,color){g.strokeStyle=color;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(a,b);g.stroke()}
+ function circle(x,y,r,color,glow=0){g.shadowColor=color;g.shadowBlur=glow;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=color;g.fill();g.shadowBlur=0}
+ function gradient(y,end,colors){
+  const f=g.createLinearGradient(0,y,0,end)
+  colors.forEach((color,i)=>f.addColorStop(i/(colors.length-1),color));return f
+ }
+ const ink='#0a1225'
+ rect(0,0,1200,840,gradient(0,460,['#182859','#3f5d9d','#a188bf','#efaca1']))
+ for(let i=0;i<75;i++)rect(rnd(1200),rnd(220),2,2,'#fff8fb88')
+ circle(852,135,38,'#fff4ce',26)
+ for(let i=0;i<55;i++)rect(rnd(1200),170+rnd(120),40+rnd(290),1+rnd(5),'#efb4d629')
+ for(let j=0;j<2;j++)for(let x=0;x<1200;){
+   const w=40+rnd(105),y=196+j*82+rnd(160)
+   rect(x,y,w,380,j?'#283052':'#545181')
+   rect(x+10,y-15,w/3,18,j?'#283052':'#545181')
+   rect(x+20,y-48,3,50,'#3a4366')
+   circle(x+21,y-49,2,'#ff7787',9)
+   for(let u=x+8;u<x+w-10;u+=18)for(let v=y+10;v<500;v+=20)rect(u,v,11,8,rnd(4)?'#191e4844':['#fff5c9','#ffb87c','#a9dcf5'][rnd(3)])
+   x+=w+3
+ }
+ for(let x of [133,655,1130]){
+   rect(x,97,13,490,'#17203a');rect(x-66,128,143,8,ink);rect(x-37,159,94,5,ink)
+   line(x-65,132,x,194,5,ink)
+   for(let k=-2;k<3;k++)rect(x+k*25,118,6,15,ink)
+ }
+ for(let i=0;i<7;i++){
+   g.strokeStyle='#121a33';g.lineWidth=1+rnd(3);g.beginPath();g.moveTo(-30,39+i*10);g.quadraticCurveTo(430,266+i*9,660,114+i*9);g.quadraticCurveTo(880,195+i*11,1240,73+i*9);g.stroke()
+ }
+ for(let k=0;k<4;k++)line(0,300+k*14,1200,260+k*13,2,ink)
+ rect(0,590,1200,250,gradient(590,840,['#131629','#354067','#111b30']))
+ for(let x=-380;x<1200;x+=594){
+   rect(x+25,380,540,35,'#445270');rect(x,401,584,182,gradient(401,580,['#d9dce1','#8698ad','#415473']))
+   rect(x,416,584,8,'#186779');rect(x,534,584,14,'#1d807e');rect(x,551,584,3,'#ffc678')
+   rect(x,583,579,24,ink)
+   for(let k=0;k<4;k++){
+     const u=x+14+k*145
+     rect(u,428,65,150,'#414d62');rect(u+2,430,61,146,'#738299')
+     rect(u+32,430,2,145,'#263244')
+     for(let a of [0,30,69]){
+       let w=a===69?67:23
+       rect(u+6+a,437,w,77,'#213452');rect(u+8+a,440,w-4,69,gradient(440,509,['#ffffdd','#ffd78b','#c48767']))
+       if(rnd(3)){circle(u+16+a,477,8,'#464155');rect(u+9+a,486,15,23,'#464155')}
+     }
+   }
+ }
+ for(let i=0;i<2200;i++){
+   const x=rnd(1200),y=606+rnd(235)
+   rect(x,y,rnd(38)+2,1+rnd(3),x<360&&rnd(2)?'#ef554630':rnd(2)?'#16162552':'#ffdcab29')
+ }
+ for(const y of [622,644,692]){rect(0,y,1200,10,ink);rect(0,y,1200,2,'#9ca1c3')}
+ for(let i=0;i<13;i++)line(0,720+i*15,1200,674+i*15,2,'#141c36')
+ for(let x=0;x<1200;x+=120)rect(x,625,10,215,ink)
+ for(let y of [637,696,764])rect(0,y,1200,10,ink)
+ for(let j=0;j<3;j++){
+   const x=244+j*750
+   rect(x,165,21,675,ink)
+   for(let y=198;y<840;y+=62)rect(x+2,y,17,29,'#dca459')
+   for(let a of [-1,1]){
+     line(x+9-a*72,110,x+9+a*72,254,25,ink)
+     for(let k=-2;k<=2;k+=2)line(x+9+a*(k*27-13),182+k*27-13,x+9+a*(k*27+13),182+k*27+13,19,'#e7ad53')
+   }
+   rect(x-64,283,150,18,ink)
+   for(let k of [-1,1]){
+     circle(x+10+k*41,292,38,ink);circle(x+10+k*41,292,25,'#481b35')
+     if(k===(j?-1:1)){circle(x+10+k*41,292,23,'#ff333b',50);circle(x+10+k*41,292,14,'#ff9656',18)}
+   }
+ }
+ return c
+}
+const $=id=>document.getElementById(id)
+const groups={
+  'ブレ':[['blur','流れる距離',0,40,.5,' px'],['angle','方向',-180,180,1,'°'],['shake','手の揺れ',0,28,.5,' px'],['twist','回転ブレ',0,4,.05,'°'],['ghost','残像の距離',0,35,.5,' px']],
+  '質感':[['grain','フィルム粒子',0,100,1,'%'],['bloom','光のにじみ',0,100,1,'%'],['soft','ソフトフォーカス',0,100,1,'%'],['fringe','色ずれ',0,8,.25,' px'],['vignette','周辺減光',0,100,1,'%']],
+  '色・傾き':[['ev','明るさ',-1.5,1.5,.05,''],['temp','暖かさ',-100,100,1,''],['sat','彩度',-100,100,1,'%'],['rotate','傾き',-8,8,.1,'°']]
+}
+const all=Object.values(groups).flat(),zero=Object.fromEntries(all.map(([k])=>[k,0]))
+const recipes=[
+ ['散歩道',{blur:3,angle:45,shake:3,twist:.25,grain:8,bloom:10}],
+ ['通り過ぎる',{blur:16,angle:-8,shake:4,twist:.2,ghost:9}],
+ ['ふらり',{blur:4,angle:26,shake:14,twist:1.2,rotate:-1.5,grain:7}],
+ ['夜の灯り',{blur:4,angle:70,shake:2,bloom:80,ev:-.1,fringe:1.25,vignette:26,temp:-22,sat:16}],
+ ['記憶',{blur:1.5,angle:18,grain:36,soft:24,ev:.1,temp:26,sat:-22,vignette:18,bloom:35}]
+]
+let source=example(),preview,result,params={...zero,...recipes[0][1]},active=0,mode='加工後',section='ブレ',raf,rev=0,saveURL,loadID=0
+function btn(text,action){const b=document.createElement('button');b.textContent=text;b.onclick=action;return b}
+function mark(b,selected){b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected))}
+function notify(text){$('message').textContent=text}
+function compare(){
+  const c=$('photo'),g=c.getContext('2d')
+  if(c.width!==preview.width||c.height!==preview.height){c.width=preview.width;c.height=preview.height}
+  g.drawImage(mode==='元の写真'?preview:result,0,0)
+  if(mode==='比較'){
+    const x=Math.round(c.width*Number($('split').value)/100)
+    g.save();g.beginPath();g.rect(0,0,x,c.height);g.clip();g.drawImage(preview,0,0);g.restore()
+    g.fillStyle='#fff';g.fillRect(x-1,0,2,c.height)
+  }
+}
+function setMode(m){
+  mode=m;$('splitBox').hidden=mode!=='比較'
+  for(const b of $('modes').children)mark(b,b.textContent===m)
+  if(result)compare()
+}
+for(const m of ['元の写真','比較','加工後'])$('modes').append(btn(m,()=>setMode(m)))
+$('split').oninput=compare
+function changed(){
+  rev++;$('retry').hidden=true;$('report').textContent=''
+  for(const [i,b] of Array.from($('presets').children).entries())mark(b,i===active)
+  if(mode==='元の写真')setMode('加工後')
+  cancelAnimationFrame(raf)
+  raf=requestAnimationFrame(paint)
+}
+function paint(){
+  if(result)release(result)
+  result=renderPhoto(preview,params);compare()
+}
+function choose(options,i=-1){
+  params={...zero,film:params.film||0,mix:params.mix??80,...options};filmInfo();active=i;controls();changed()
+}
+function controls(){
+  for(const tab of $('tabs').children)mark(tab,tab.textContent===section)
+  $('controls').replaceChildren()
+  for(const [key,label,min,max,step,unit] of groups[section]){
+    const el=document.createElement('label')
+    el.className='slider'
+    el.innerHTML='<span class="row">'+label+'<output></output></span><input type="range" aria-label="'+label+'">'
+    const range=el.querySelector('input'),out=el.querySelector('output')
+    Object.assign(range,{min,max,step,value:params[key]})
+    out.textContent=range.value+unit
+    range.oninput=()=>{params[key]=Number(range.value);out.textContent=range.value+unit;active=-1;changed()}
+    $('controls').append(el)
+  }
+}
+for(const name of Object.keys(groups))$('tabs').append(btn(name,()=>{section=name;controls()}))
+function showSource(){
+  cancelAnimationFrame(raf)
+  if(preview)release(preview)
+  resetFrame();frameInfo();filmInfo();preview=resizePhoto(source,1152)
+  $('size').textContent=(source.naturalWidth||source.width)+' × '+(source.naturalHeight||source.height)
+  const thumb=resizePhoto(preview,230)
+  $('presets').replaceChildren(...recipes.map(([title,settings],i)=>{
+    const b=btn(title,()=>choose(settings,i))
+    const pic=renderPhoto(thumb,{...zero,...settings})
+    pic.setAttribute('aria-hidden','true');b.prepend(pic);mark(b,i===active);return b
+  }))
+  release(thumb)
+  paint();setMode('加工後');fileInfo()
+}
+async function readPhoto(file){
+  if(!file)return
+  const id=++loadID,url=URL.createObjectURL(file)
+  const pic=new Image()
+  notify('読み込んでいます…')
+  try{
+    await new Promise((ok,err)=>{pic.onload=ok;pic.onerror=err;pic.src=url})
+    if(id!==loadID)return
+    if(!pic.naturalWidth)throw Error()
+    source=pic
+    const stem=file.name.replace(/\.[^.]+$/,'').normalize('NFC')
+    const [title,...tags]=stem.split(/[#＃]/)
+    const date=title.match(/^(\d{4}-\d{2}-\d{2})(?:[ _]|$)/)?.[1]||''
+    $('date').value=date
+    $('title').value=title.slice(date.length).replace(/^[_ ]+/,'').replaceAll('_',' ').trim().slice(0,55)
+    $('tags').value=tags.join(' ').slice(0,65)
+    $('name').textContent=file.name
+    showSource()
+    notify('写真を読み込みました。現在の調整値を適用しています。')
+  }catch{
+    if(id===loadID)notify('読み込めませんでした。写真をJPEGやPNGに変換してから試してね。')
+  }finally{URL.revokeObjectURL(url)}
+}
+$('open').onclick=()=>$('pick').click()
+$('pick').onchange=e=>{readPhoto(e.target.files[0]);e.target.value=''}
+for(const event of ['dragenter','dragover','dragleave','drop'])window.addEventListener(event,e=>{
+  e.preventDefault();$('drop').classList.toggle('over',event==='dragenter'||event==='dragover')
+  if(event==='drop')readPhoto(e.dataTransfer.files[0])
+})
+$('jump').onclick=()=>$('export').scrollIntoView({block:'center'})
+$('original').onclick=()=>choose({...zero,film:0,mix:80})
+function settings(raw){
+  const obj=JSON.parse(raw)
+  const clean={film:obj.film??0,mix:obj.mix??80}
+  if(!Number.isInteger(clean.film)||clean.film<0||clean.film>5||!Number.isFinite(clean.mix)||clean.mix<0||clean.mix>100)throw Error()
+  for(const [key,,min,max] of all){
+    if(!Number.isFinite(obj[key])||obj[key]<min||obj[key]>max)throw Error()
+    clean[key]=obj[key]
+  }
+  choose(clean);notify('設定を適用しました。')
+}
+const key='navi.lab.recipe.v1'
+$('save').onclick=()=>{try{localStorage.setItem(key,JSON.stringify(params));notify('設定をこのブラウザに保存しました。')}catch{notify('設定の持ち運びからJSONを保存してください。')}}
+$('restore').onclick=()=>{try{settings(localStorage.getItem(key))}catch{notify('保存済みの設定がありません。')}}
+$('load').onclick=()=>$('import').click()
+$('import').onchange=async e=>{
+ const f=e.target.files[0];e.target.value=''
+ if(f)try{if(f.size>50000)throw Error();settings(await f.text())}catch{notify('設定ファイルを読み込めませんでした。')}
+}
+$('json').onclick=()=>{
+ const a=document.createElement('a')
+ a.download='navi-recipe.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(params,null,2)],{type:'application/json'}));a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+function filename(){
+ const date=$('date').value
+ const clean=s=>s.normalize('NFC').replace(/[\\/:"*?<>|#＃\x00-\x1f]/g,'').trim()
+ const tags=[...new Set($('tags').value.split(/[＃#,、，\s]+/).map(clean).filter(Boolean))]
+ const title=clean($('title').value).replace(/^\.+/,'').trim()
+ return ((date?date+'_':'')+title+tags.map(t=>'#'+t).join('')||'photo')
+}
+function fileInfo(){
+ rev++;$('retry').hidden=true;$('report').textContent=''
+ const limit=Number($('limit').value),{w,h}=cropRect(source),k=Math.min(1,limit/Math.max(w,h))
+ $('fileName').textContent=filename()+($('format').value==='webp'?'.webp':'.jpg')+' · '+Math.round(w*k)+' × '+Math.round(h*k)
+ $('qualityText').textContent=$('quality').value+'%'
+}
+for(const el of $('export').querySelectorAll('input,select'))el.oninput=fileInfo
+$('download').onclick=async()=>{
+ const version=rev,copy={...params},original=source,rect=cropRect(source),base=filename(),type=$('format').value,q=Number($('quality').value)/100,limit=Number($('limit').value)
+ const report=$('report'),a=$('retry')
+ if(new TextEncoder().encode(base).length>240){report.textContent='タイトルかタグを短くしてください。';return}
+ $('download').disabled=true;a.hidden=true;report.textContent='書き出し中…'
+ let scaled,final
+ try{
+   await new Promise(resolve=>setTimeout(resolve,40))
+   scaled=resizePhoto(original,limit,rect);final=renderPhoto(scaled,copy);release(scaled)
+   const encode=m=>new Promise(resolve=>final.toBlob(resolve,m,q))
+   let blob=await encode('image/'+type)
+   if(blob?.type!=='image/webp'&&blob?.type!=='image/jpeg')blob=await encode('image/jpeg')
+   if(!blob||!blob.size||!['image/jpeg','image/webp'].includes(blob.type))throw Error()
+   if(rev!==version){report.textContent='設定が変わりました。もう一度保存してください。';return}
+   const name=base+(blob.type==='image/webp'?'.webp':'.jpg')
+   if(saveURL)URL.revokeObjectURL(saveURL)
+   a.download=name;a.href=saveURL=URL.createObjectURL(blob);a.hidden=false
+   report.textContent=(blob.type!=='image/'+type?'WebP出力非対応のためJPEGで保存。 ':'')+name+' · '+Math.ceil(blob.size/1024)+' KB'
+   a.click()
+ }catch{report.textContent='保存できませんでした。長辺を小さくして試してね。'}
+ finally{if(final)release(final);if(scaled)release(scaled);$('download').disabled=false}
+}
+function cropRect(src){
+ const W=src.naturalWidth||src.width,H=src.naturalHeight||src.height
+ const ratio=Number($('aspect').value)||W/H,z=Number($('zoom').value)/100
+ const w=Math.max(1,Math.round(Math.min(W,H*ratio)/z)),h=Math.max(1,Math.round(Math.min(H,W/ratio)/z))
+ return {w,h,x:Math.round((W-w)*$('panX').value/100),y:Math.round((H-h)*$('panY').value/100),W,H}
+}
+function resetFrame(){
+ $('aspect').value='0';$('zoom').value=100
+ $('panX').value=$('panY').value=50
+}
+function frameInfo(){
+ const {w,h,W,H}=cropRect(source)
+ $('panX').disabled=w===W;$('panY').disabled=h===H
+ $('magnification').textContent=$('zoom').value+'%'
+ $('frameSize').textContent=w+' × '+h
+ $('photo').classList.toggle('movable',w<W||h<H)
+}
+let frameRequest
+function reframe(){
+ fileInfo();frameInfo()
+ cancelAnimationFrame(frameRequest)
+ frameRequest=requestAnimationFrame(()=>{
+  release(preview);preview=resizePhoto(source,1152,cropRect(source));paint()
+ })
+}
+for(const id of ['aspect','zoom','panX','panY'])$(id).oninput=reframe
+$('uncrop').onclick=()=>{resetFrame();reframe()}
+const canvas=$('photo')
+let drag
+canvas.onpointerdown=e=>{
+ const {w,h,W,H}=cropRect(source)
+ if(e.button!==0||(w===W&&h===H))return
+ const scale=Math.min(canvas.clientWidth/w,canvas.clientHeight/h)
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,px:+$('panX').value,py:+$('panY').value,dx:(W-w)*scale,dy:(H-h)*scale}
+ canvas.setPointerCapture(e.pointerId)
+}
+canvas.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId)return
+ if(drag.dx)$('panX').value=drag.px-100*(e.clientX-drag.x)/drag.dx
+ if(drag.dy)$('panY').value=drag.py-100*(e.clientY-drag.y)/drag.dy
+ reframe()
+}
+canvas.onlostpointercapture=()=>{drag=null}
+function filmInfo(){
+ $('film').value=params.film||0
+ $('mix').value=params.mix??80
+ $('mix').disabled=!params.film
+ $('mixText').textContent=$('mix').value+'%'
+}
+$('film').onchange=$('mix').oninput=()=>{
+ params.film=Number($('film').value);params.mix=Number($('mix').value)
+ filmInfo();changed()
+}
+
+controls();showSource()
+</script></body></html>
