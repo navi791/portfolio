@@ -116,6 +116,8 @@ r(0,88,140,2,ink);r(0,95,140,1,ink)
 return}
 if(type==='fox'){
 sky('#a299ff','#e5cbff')
+g.save()
+if(canvas.classList?.contains('avatar'))g.translate(0,2)
 let rows=[
 '   ##         ##   ',
 '  #oo#       #oo#  ',
@@ -134,7 +136,8 @@ let rows=[
 '   #vvvvcvcvvvv#   ']
 rows.forEach((row,y)=>[...row].forEach((v,x)=>{if(v!=' ')r(x+5,y+6,1,1,({'#':ink,o:'#ff9644',p:'#f66b51',c:white,v:'#6753bf'})[v]||'#ff9644')}))
 for(let i=0;i<2;i++){let x=i?21:5;r(x,11,3,5,ink);r(x+1,12,1,3,'#7568bc');r(i?21:7,7,1,5,ink);r(i?20:7,6,2,2,ink);r(i?19:8,5,2,2,ink)}
-r(10,4,9,2,ink);r(11,4,7,1,'#615b99');r(9,5,1,1,ink);r(19,5,1,1,ink);star(4,8);star(25,17);return}
+r(10,4,9,2,ink);r(11,4,7,1,'#615b99');r(9,5,1,1,ink);r(19,5,1,1,ink);g.restore()
+star(4,8);star(25,17);return}
 let col=type==='wifi'?['#ffc6c0','#ffdfb2']:type==='cli'?['#97d9de','#c1f1e3']:['#aba1ff','#e2cbff']
 sky(...col)
 for(let i=0;i<11;i++)star(rand(w),rand(h))
