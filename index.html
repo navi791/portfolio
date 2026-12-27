@@ -40,7 +40,13 @@ input:not([type=range]):not([type=file]){border:1px solid #414258;background:#10
 @media(min-width:921px){.work{position:sticky;top:12px;align-self:start}}
 @media(max-width:920px){main{display:block;padding:14px 3vw}.stage{height:42vh;height:42svh}.work{margin-bottom:14px}.preset canvas{height:45px}.preset{gap:5px}#privacy{margin:8px 0}#controls{min-height:0}.tools{gap:5px}.sec{padding:15px}.actions{gap:6px}header{padding:12px 3vw}.logo{font-size:18px}.logo svg{width:26px}.actions button{padding:7px 10px;font-size:13px}.preset button{font-size:12px;padding:3px}.choices{margin-left:auto}.tools button{font-size:13px}.pair{gap:8px}#message{margin-bottom:8px}#name{font-size:13px}}
 @media(max-width:520px){header .logo{font-size:16px;gap:5px}header .actions button{padding:5px 8px;min-height:35px}.work{display:contents}.stage{position:sticky;top:0;z-index:2;height:34svh}#privacy{margin:12px 0}.preset{margin-bottom:16px}#name{width:100%}#info{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;max-width:100%}}
-#report,#fileName{overflow-wrap:anywhere}#info{min-width:0}#photo.movable{cursor:grab;touch-action:none}#photo.movable:active{cursor:grabbing}#crop{margin:0 0 14px}#frameSize{color:var(--muted)}#film{width:100%}</style></head>
+#report,#fileName{overflow-wrap:anywhere}#info{min-width:0}#photo.movable{cursor:grab;touch-action:none}#photo.movable:active{cursor:grabbing}#crop{margin:0 0 14px}#frameSize{color:var(--muted)}#film{width:100%}#selector{background:#171928;color:#f5f4ff;width:min(1050px,96vw);border:1px solid #474665;padding:16px;border-radius:18px;max-width:96vw;max-height:96dvh}
+#selector::backdrop{background:#030511dc}
+#selector[open]{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#board{min-width:0;height:clamp(160px,calc(94dvh - 250px),76vh);background:#080a12;cursor:crosshair;touch-action:none;user-select:none}
+#selector .actions{justify-content:flex-end}#selector .primary{min-width:110px}
+#uncrop{margin-top:8px}button[hidden]{display:none}
+</style></head>
 <body><header><div class="logo"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="16" cy="16" r="14"/><path d="m6 7 16 0 8 14M2 18 9 7m-4 17h16l7-12M11 3l-5 10 9 16M20 3l6 10-8 16"/></svg><div>navi. <span>photo lab</span></div></div>
 <div class="actions"><input type="file" id="pick" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif" hidden><button id="open" class="primary">写真を開く</button><button id="jump">書き出し</button></div></header>
 <main><section class="work">
@@ -53,13 +59,8 @@ input:not([type=range]):not([type=file]){border:1px solid #414258;background:#10
 <p id="privacy">画像はこの端末で処理します。外部への送信や元画像の変更はありません。</p>
 </section>
 <aside><div class="sec">
-<details id="crop"><summary>トリミング　<small id="frameSize"></small></summary>
-<label class="field">縦横比<select id="aspect"><option value="0">元の比率</option><option value="1">1：1</option><option value="0.8">4：5</option><option value="0.75">3：4</option><option value="1.33333333">4：3</option><option value="1.5">3：2</option><option value="0.66666667">2：3</option><option value="1.77777778">16：9</option><option value="0.5625">9：16</option></select></label>
-<label class="slider"><span class="row">拡大率<output id="magnification"></output></span><input id="zoom" type="range" min="100" max="400" value="100"></label>
-<label class="slider">左右の位置<input type="range" id="panX" step="0.1" value="50"></label>
-<label class="slider">上下の位置<input type="range" id="panY" step="0.1" value="50"></label>
-<p class="muted">拡大すると写真をドラッグして位置を調整できます。</p>
-<button id="uncrop">切り抜きを解除</button></details>
+<div class="row"><button id="pickFrame">トリミング</button><small id="frameSize"></small></div>
+<button id="uncrop" hidden>切り抜きを解除</button>
 <label class="field">フィルム<select id="film"><option value="0">なし</option><option value="1">Honey 200　蜂蜜色の光</option><option value="2">Mist 160　淡い青緑</option><option value="3">Neon 800　夜の青と朱色</option><option value="4">Sepia 100　古い印画紙</option><option value="5">Silver 400　銀色のモノクロ</option></select></label>
 <label class="slider"><span class="row">フィルムの強さ<output id="mixText"></output></span><input type="range" id="mix" value="80" min="0" max="100"></label></div><hr>
 <div class="sec"><div class="tabs" id="tabs"></div><div id="controls"></div>
@@ -67,14 +68,24 @@ input:not([type=range]):not([type=file]){border:1px solid #414258;background:#10
 <details><summary>設定の持ち運び</summary><div class="actions"><button id="json">JSONを保存</button><button id="load">JSONを開く</button><input type="file" accept=".json" id="import" hidden></div></details>
 </div><hr>
 <section class="sec" id="export"><h2>書き出し</h2>
-<label class="field">撮影日（任意）<input type="date" id="date"></label>
+<label class="field">撮影日（任意）<input type="date" id="date" max="9999-12-31"></label>
 <label class="field">タイトル（任意）<input id="title" maxlength="55" placeholder="帰り道"></label>
+<label class="field">📍 撮影場所（任意）<input id="place" list="prefectures" autocomplete="off" maxlength="60" placeholder="静岡県掛川市"></label>
+<datalist id="prefectures"><option value="北海道"></option><option value="青森県"></option><option value="岩手県"></option><option value="宮城県"></option><option value="秋田県"></option><option value="山形県"></option><option value="福島県"></option><option value="茨城県"></option><option value="栃木県"></option><option value="群馬県"></option><option value="埼玉県"></option><option value="千葉県"></option><option value="東京都"></option><option value="神奈川県"></option><option value="新潟県"></option><option value="富山県"></option><option value="石川県"></option><option value="福井県"></option><option value="山梨県"></option><option value="長野県"></option><option value="岐阜県"></option><option value="静岡県"></option><option value="愛知県"></option><option value="三重県"></option><option value="滋賀県"></option><option value="京都府"></option><option value="大阪府"></option><option value="兵庫県"></option><option value="奈良県"></option><option value="和歌山県"></option><option value="鳥取県"></option><option value="島根県"></option><option value="岡山県"></option><option value="広島県"></option><option value="山口県"></option><option value="徳島県"></option><option value="香川県"></option><option value="愛媛県"></option><option value="高知県"></option><option value="福岡県"></option><option value="佐賀県"></option><option value="長崎県"></option><option value="熊本県"></option><option value="大分県"></option><option value="宮崎県"></option><option value="鹿児島県"></option><option value="沖縄県"></option></datalist>
+<small>都道府県の選択・自由入力ができます。場所は公開時に画像のURLにも残ります。</small>
 <label class="field">タグ（空白・カンマ区切り）<input id="tags" maxlength="65" placeholder="日常 鉄道 夜景"></label>
 <div class="pair"><label class="field">形式<select id="format"><option value="webp">WebP</option><option value="jpeg">JPEG</option></select></label><label class="field">長辺<select id="limit"><option>1200</option><option selected>2048</option><option>3072</option><option>4096</option></select></label></div>
 <label class="slider"><span class="row">画質<output id="qualityText">92%</output></span><input id="quality" type="range" value="92" min="50" max="100"></label>
 <small id="fileName"></small><button id="download" class="primary wide">画像を保存</button>
 <div id="report" role="status" class="muted"></div><a class="btn wide" id="retry" hidden>保存し直す</a>
 </section></aside></main>
+<dialog id="selector" aria-labelledby="frameTitle">
+<div class="row"><h2 id="frameTitle">切り抜く範囲を選択</h2><label>縦横比 <select id="aspect"><option value="free">自由</option><option value="orig">元の比率</option><option value="1">1：1</option><option value="0.8">4：5</option><option value="0.75">3：4</option><option value="1.33333333">4：3</option><option value="1.5">3：2</option><option value="0.66666667">2：3</option><option value="1.77777778">16：9</option><option value="0.5625">9：16</option></select></label></div>
+<p class="muted">ドラッグで囲み、枠の内側で移動、四隅や辺でサイズを変更できます。</p>
+<canvas id="board" aria-label="切り抜き範囲を選ぶ元画像"></canvas>
+<div class="row"><output id="dims"></output><button id="again">選び直す</button></div>
+<div class="actions"><button id="cancelFrame">キャンセル</button><button class="primary" id="applyFrame">切り抜く</button></div>
+</dialog>
 <script>
 function surface(w,h){
   const c=document.createElement('canvas');c.width=w;c.height=h;return c
@@ -365,10 +376,12 @@ async function readPhoto(file){
     if(!pic.naturalWidth)throw Error()
     source=pic
     const stem=file.name.replace(/\.[^.]+$/,'').normalize('NFC')
-    const [title,...tags]=stem.split(/[#＃]/)
-    const date=title.match(/^(\d{4}-\d{2}-\d{2})(?:[ _]|$)/)?.[1]||''
+    const [head,...tags]=stem.split(/[#＃]/)
+    const [title,...locations]=head.split(/[@＠]/)
+    $('place').value=locations.join(' ').trim().slice(0,60)
+    const date=title.trim().match(/^(\d{4}-\d{2}-\d{2})(?:[ _]|$)/)?.[1]||''
     $('date').value=date
-    $('title').value=title.slice(date.length).replace(/^[_ ]+/,'').replaceAll('_',' ').trim().slice(0,55)
+    $('title').value=title.trim().slice(date.length).replace(/^[_ ]+/,'').replaceAll('_',' ').trim().slice(0,55)
     $('tags').value=tags.join(' ').slice(0,65)
     $('name').textContent=file.name
     showSource()
@@ -411,9 +424,10 @@ $('json').onclick=()=>{
 function filename(){
  const date=$('date').value
  const clean=s=>s.normalize('NFC').replace(/[\\/:"*?<>|#＃\x00-\x1f]/g,'').trim()
+ const place=clean($('place').value).replace(/[@＠]/g,'').trim()
  const tags=[...new Set($('tags').value.split(/[＃#,、，\s]+/).map(clean).filter(Boolean))]
- const title=clean($('title').value).replace(/^\.+/,'').trim()
- return ((date?date+'_':'')+title+tags.map(t=>'#'+t).join('')||'photo')
+ const title=clean($('title').value).replace(/[@＠]/g,'').replace(/^\.+/,'').trim()
+ return ((date?date+'_':'')+title+(place?'@'+place:'')+tags.map(t=>'#'+t).join('')||'photo')
 }
 function fileInfo(){
  rev++;$('retry').hidden=true;$('report').textContent=''
@@ -425,7 +439,7 @@ for(const el of $('export').querySelectorAll('input,select'))el.oninput=fileInfo
 $('download').onclick=async()=>{
  const version=rev,copy={...params},original=source,rect=cropRect(source),base=filename(),type=$('format').value,q=Number($('quality').value)/100,limit=Number($('limit').value)
  const report=$('report'),a=$('retry')
- if(new TextEncoder().encode(base).length>240){report.textContent='タイトルかタグを短くしてください。';return}
+ if(new TextEncoder().encode(base).length>240){report.textContent='タイトル・撮影場所・タグを短くしてください。';return}
  $('download').disabled=true;a.hidden=true;report.textContent='書き出し中…'
  let scaled,final
  try{
@@ -444,49 +458,148 @@ $('download').onclick=async()=>{
  }catch{report.textContent='保存できませんでした。長辺を小さくして試してね。'}
  finally{if(final)release(final);if(scaled)release(scaled);$('download').disabled=false}
 }
-function cropRect(src){
+let applied=null, draft=null, motion=null, backdrop=null, ratioKey='free'
+const board=$('board'),dialog=$('selector')
+const clamp=(x,l,h)=>Math.max(l,Math.min(x,h))
+function full(src=source){
  const W=src.naturalWidth||src.width,H=src.naturalHeight||src.height
- const ratio=Number($('aspect').value)||W/H,z=Number($('zoom').value)/100
- const w=Math.max(1,Math.round(Math.min(W,H*ratio)/z)),h=Math.max(1,Math.round(Math.min(H,W/ratio)/z))
- return {w,h,x:Math.round((W-w)*$('panX').value/100),y:Math.round((H-h)*$('panY').value/100),W,H}
+ return {x:0,y:0,w:W,h:H,W,H}
 }
-function resetFrame(){
- $('aspect').value='0';$('zoom').value=100
- $('panX').value=$('panY').value=50
-}
+function cropRect(src){return applied||full(src)}
+function resetFrame(){applied=null;ratioKey='free'}
 function frameInfo(){
- const {w,h,W,H}=cropRect(source)
- $('panX').disabled=w===W;$('panY').disabled=h===H
- $('magnification').textContent=$('zoom').value+'%'
+ const {w,h}=cropRect(source)
  $('frameSize').textContent=w+' × '+h
- $('photo').classList.toggle('movable',w<W||h<H)
+ $('uncrop').hidden=!applied
 }
-let frameRequest
-function reframe(){
- fileInfo();frameInfo()
- cancelAnimationFrame(frameRequest)
- frameRequest=requestAnimationFrame(()=>{
-  release(preview);preview=resizePhoto(source,1152,cropRect(source));paint()
- })
+function refreshFrame(){
+ frameInfo();fileInfo()
+ release(preview);preview=resizePhoto(source,1152,cropRect(source));paint()
 }
-for(const id of ['aspect','zoom','panX','panY'])$(id).oninput=reframe
-$('uncrop').onclick=()=>{resetFrame();reframe()}
-const canvas=$('photo')
-let drag
-canvas.onpointerdown=e=>{
- const {w,h,W,H}=cropRect(source)
- if(e.button!==0||(w===W&&h===H))return
- const scale=Math.min(canvas.clientWidth/w,canvas.clientHeight/h)
- drag={id:e.pointerId,x:e.clientX,y:e.clientY,px:+$('panX').value,py:+$('panY').value,dx:(W-w)*scale,dy:(H-h)*scale}
- canvas.setPointerCapture(e.pointerId)
+function aspect(){
+ const {W,H}=full()
+ return $('aspect').value==='orig'?W/H:Number($('aspect').value)||0
 }
-canvas.onpointermove=e=>{
- if(!drag||drag.id!==e.pointerId)return
- if(drag.dx)$('panX').value=drag.px-100*(e.clientX-drag.x)/drag.dx
- if(drag.dy)$('panY').value=drag.py-100*(e.clientY-drag.y)/drag.dy
- reframe()
+function bounded(x,y,w,h){
+ const r=full()
+ r.w=clamp(Math.round(w),1,r.W);r.h=clamp(Math.round(h),1,r.H)
+ r.x=clamp(Math.round(x),0,r.W-r.w);r.y=clamp(Math.round(y),0,r.H-r.h)
+ return r
 }
-canvas.onlostpointercapture=()=>{drag=null}
+function geometry(){
+ const b=board.getBoundingClientRect(),{W,H}=full()
+ const scale=Math.min(b.width/W,b.height/H)
+ return {scale,left:b.left+(b.width-scale*W)/2,top:b.top+(b.height-scale*H)/2}
+}
+function handles(r){
+ const list=[]
+ for(const a of ['w','','e'])for(const b of ['n','','s']){
+  if(a||b)list.push([b+a,r.x+(a==='w'?0:a==='e'?r.w:r.w/2),r.y+(b==='n'?0:b==='s'?r.h:r.h/2)])
+ }
+ return list
+}
+function drawSelection(){
+ const g=board.getContext('2d'),{W,H}=full()
+ g.setTransform(board.width/W,0,0,board.height/H,0,0)
+ g.drawImage(backdrop,0,0,W,H)
+ $('applyFrame').disabled=!draft
+ $('dims').textContent=draft?draft.w+' × '+draft.h+' px':'写真の上をドラッグ'
+ if(!draft)return
+ const {x,y,w,h}=draft,unit=1/geometry().scale
+ g.fillStyle='rgba(4,6,19,.68)'
+ g.beginPath();g.rect(0,0,W,H);g.rect(x,y,w,h);g.fill('evenodd')
+ g.strokeStyle='#ffffff85';g.lineWidth=unit;g.beginPath()
+ for(let i=1;i<=2;i++){
+  g.moveTo(x+w*i/3,y);g.lineTo(x+w*i/3,y+h)
+  g.moveTo(x,y+h*i/3);g.lineTo(x+w,y+h*i/3)
+ }
+ g.stroke();g.strokeStyle='white';g.lineWidth=1.6*unit;g.strokeRect(x,y,w,h)
+ for(const [,u,v] of handles(draft)){
+  g.fillStyle='#312450';g.fillRect(u-5*unit,v-5*unit,10*unit,10*unit)
+  g.fillStyle='#e0d5ff';g.fillRect(u-4*unit,v-4*unit,8*unit,8*unit)
+ }
+}
+function point(e){
+ const {left,top,scale}=geometry(),{W,H}=full()
+ return {x:clamp((e.clientX-left)/scale,0,W),y:clamp((e.clientY-top)/scale,0,H)}
+}
+function targetAt(p,touch){
+ if(!draft)return 'new'
+ const {x,y,w,h}=draft,scale=geometry().scale
+ let best=(touch?20:10)/scale,hit
+ for(const [dir,u,v] of handles(draft)){
+  const dist=Math.hypot(p.x-u,p.y-v)
+  if(dist<best){hit=dir;best=dist}
+ }
+ if(hit)return hit
+ const insideX=p.x>=x&&p.x<=x+w,insideY=p.y>=y&&p.y<=y+h
+ if(insideX&&Math.abs(p.y-y)<5/scale)return 'n'
+ if(insideX&&Math.abs(p.y-y-h)<5/scale)return 's'
+ if(insideY&&Math.abs(p.x-x)<5/scale)return 'w'
+ if(insideY&&Math.abs(p.x-x-w)<5/scale)return 'e'
+ return insideX&&insideY?'move':'new'
+}
+function adjust(p){
+ const {start,kind,box:r}=motion,{W,H}=full(),ratio=aspect()
+ if(kind==='move')return bounded(r.x+p.x-start.x,r.y+p.y-start.y,r.w,r.h)
+ const fresh=kind==='new'
+ const sx=fresh?(p.x>=start.x?1:-1):kind.includes('e')?1:kind.includes('w')?-1:0
+ const sy=fresh?(p.y>=start.y?1:-1):kind.includes('s')?1:kind.includes('n')?-1:0
+ const ax=fresh?start.x:r.x+(1-sx)*r.w/2,ay=fresh?start.y:r.y+(1-sy)*r.h/2
+ const mx=sx>0?W-ax:sx<0?ax:2*Math.min(ax,W-ax)
+ const my=sy>0?H-ay:sy<0?ay:2*Math.min(ay,H-ay)
+ let w=sx?clamp(sx*(p.x-ax),1,mx):r.w,h=sy?clamp(sy*(p.y-ay),1,my):r.h
+ if(ratio){
+  w=Math.min(mx,my*ratio,sx&&sy?Math.max(w,h*ratio):sx?w:h*ratio)
+  h=w/ratio
+ }
+ return bounded(ax-(1-sx)*w/2,ay-(1-sy)*h/2,w,h)
+}
+board.onpointerdown=e=>{
+ if(e.button!==0||motion)return
+ const start=point(e)
+ motion={id:e.pointerId,start,kind:targetAt(start,e.pointerType==='touch'),box:draft}
+ board.setPointerCapture(e.pointerId)
+}
+board.onpointermove=e=>{
+ const p=point(e)
+ if(!motion){
+  const k=targetAt(p,false)
+  board.style.cursor=k==='new'?'crosshair':k==='move'?'move':k+'-resize'
+  return
+ }
+ if(e.pointerId!==motion.id)return
+ draft=adjust(p);drawSelection()
+}
+board.onpointerup=e=>{
+ if(!motion||motion.id!==e.pointerId)return
+ const p=point(e)
+ draft=adjust(p)
+ if(motion.kind==='new'&&Math.min(draft.w,draft.h)*geometry().scale<3)draft=motion.box
+ motion=null;drawSelection()
+}
+board.onlostpointercapture=()=>{if(motion){draft=motion.box;motion=null;drawSelection()}}
+$('aspect').onchange=()=>{
+ const a=aspect()
+ if(!a)return
+ const r=draft||full(),w=Math.min(r.w,r.h*a),h=w/a
+ draft=bounded(r.x+(r.w-w)/2,r.y+(r.h-h)/2,w,h);drawSelection()
+}
+$('pickFrame').onclick=()=>{
+ draft=applied;motion=null;$('aspect').value=ratioKey
+ backdrop=resizePhoto(source,1800)
+ board.width=backdrop.width;board.height=backdrop.height
+ dialog.showModal();drawSelection()
+}
+$('again').onclick=()=>{draft=null;drawSelection()}
+$('cancelFrame').onclick=()=>dialog.close()
+$('applyFrame').onclick=()=>{
+ if(!draft)return
+ applied=draft;ratioKey=$('aspect').value;dialog.close();refreshFrame()
+}
+$('uncrop').onclick=()=>{resetFrame();refreshFrame()}
+dialog.onclose=()=>{motion=null;if(backdrop)release(backdrop);backdrop=null;release(board)}
+window.addEventListener('resize',()=>{if(dialog.open)drawSelection()})
 function filmInfo(){
  $('film').value=params.film||0
  $('mix').value=params.mix??80

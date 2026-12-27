@@ -37,6 +37,7 @@
   #photoView .pl-stage{background:#10111b;touch-action:pan-y pinch-zoom}
   #photoView img{display:block;width:100%;height:62vh;height:62dvh;object-fit:contain;color:white}
   #photoView .pl-meta{padding:16px 22px;overflow-wrap:anywhere}
+  #photoView .pl-date{display:flex;gap:4px 18px;flex-wrap:wrap;margin:5px 0}
   #photoView .pl-meta:empty{display:none}
   #photoView p{white-space:pre-line}
   #photoView .pl-tags{margin:8px 0 0}
@@ -155,7 +156,12 @@
     prev.hidden=next.hidden=visible.length<2
     meta.replaceChildren()
     if(p.title)meta.append(make('strong','',p.title))
-    if(p.date||p.camera)meta.append(make('div','pl-date',[p.date.replaceAll('-','.'),p.camera].filter(Boolean).join(' · ')))
+    if(p.location||p.date){
+      const line=make('div','pl-date')
+      if(p.location)line.append(make('span','','📍 '+p.location))
+      if(p.date)line.append(make('span','','📅 '+p.date.replaceAll('-','.')))
+      meta.append(line)
+    }
     if(p.description)meta.append(make('p','',p.description))
     if(p.tags.length){
       const bar=make('div','pl-tags')
