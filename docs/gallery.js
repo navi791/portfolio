@@ -63,14 +63,14 @@
   })).filter(p=>p.src)
   const tags = [...new Set(items.flatMap(p=>p.tags))]
   const chosen = new Set()
-  const months = [...new Set(items.filter(p=>p.date).map(p=>p.date.slice(0,7)))].sort().reverse()
+  const years = [...new Set(items.filter(p=>p.date).map(p=>p.date.slice(0,4)))].sort().reverse()
   const root = make('section','photo-log')
   root.innerHTML = `<div class="pl-head"><div class="pl-heading"><h2>Photo Log</h2><span class="pl-count" role="status"></span></div>
-  <div class="pl-actions"><select aria-label="撮影年月"><option value="">すべての月</option></select>
+  <div class="pl-actions"><select aria-label="撮影年"><option value="">すべての年</option></select>
   <select aria-label="写真の並び順"><option value="desc">新しい順</option><option value="asc">古い順</option></select></div></div>`
-  const [month,order] = root.querySelectorAll('select')
-  months.forEach(m=>month.add(new Option(m.replace('-','年')+'月',m)))
-  month.hidden = !months.length
+  const [year,order] = root.querySelectorAll('select')
+  years.forEach(y=>year.add(new Option(y+"年",y)))
+  year.hidden = !years.length
   if (!items.length) root.querySelector('.pl-actions').style.display='none'
   const filters=make('div','pl-tags'),grid=make('div','pl-grid'),empty=make('div','pl-empty')
   filters.setAttribute('role','group')
@@ -78,7 +78,7 @@
   const tagButtons = ['',...tags].map(t=>{
     const b=make('button','pl-tag',t?'#'+t:'すべて')
     b.onclick=()=>{
-      if(!t){chosen.clear();month.value=''}
+      if(!t){chosen.clear();year.value=''}
       else if(chosen.has(t))chosen.delete(t)
       else chosen.add(t)
       update()
@@ -108,10 +108,10 @@
   if(window.ResizeObserver)new ResizeObserver(schedule).observe(grid)
   else window.addEventListener('resize',schedule)
   function update(){
-    visible=items.filter(p=>p.date.startsWith(month.value)&&[...chosen].every(t=>p.tags.includes(t)))
+    visible=items.filter(p=>p.date.startsWith(year.value)&&[...chosen].every(t=>p.tags.includes(t)))
     visible.sort((a,b)=>a.date&&b.date ? (order.value==='asc'?1:-1)*a.date.localeCompare(b.date) : Number(!!b.date)-Number(!!a.date))
     root.querySelector('.pl-count').textContent=visible.length+' 枚'
-    tagButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i?chosen.has(tags[i-1]):!chosen.size&&!month.value)))
+    tagButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i?chosen.has(tags[i-1]):!chosen.size&&!year.value)))
     empty.hidden=!!visible.length
     if(!visible.length){
       empty.innerHTML=camera
@@ -140,7 +140,7 @@
     }))
     layout()
   }
-  month.onchange=order.onchange=update
+  year.onchange=order.onchange=update
   const view=make('dialog','')
   view.id='photoView'
   view.setAttribute('aria-label','写真の拡大表示')
