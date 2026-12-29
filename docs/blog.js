@@ -67,3 +67,33 @@
     setTimeout(()=>btn.textContent='コピー',1500)
   })
 })()
+
+// A custom summary is plain text. Otherwise use the first prose paragraph.
+function cardSummary(post){
+  const custom=post.summary?.trim()
+  if(custom)return custom
+  let fence='', paragraph=[]
+  for(const line of post.body.split(/\r?\n/)){
+    const s=line.trim()
+    if(fence){
+      if(s.startsWith(fence))fence=''
+      continue
+    }
+    if(/^(?:```|~~~)/.test(s)){
+      if(paragraph.length)break
+      fence=s.slice(0,3)
+      continue
+    }
+    if(!s || /^(?:#{1,6}|---+$|___+$|\*\*\*+$|!\[|\|)/.test(s) || /^(?:    |\t)/.test(line)){
+      if(paragraph.length)break
+      continue
+    }
+    const text=s.replace(/^>\s*|^(?:[-*+] |\d+\. )/,'')
+      .replace(/!\[[^\]]*\]\([^)]*\)/g,'')
+      .replace(/\[([^\]]+)\]\([^)]*\)/g,'$1')
+      .replace(/(\*\*|__|`|~~)(.+?)\1/g,'$2').trim()
+    if(text)paragraph.push(text)
+    if(paragraph.join(' ').length>300)break
+  }
+  return paragraph.join(' ')
+}

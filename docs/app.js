@@ -31,10 +31,14 @@ async function copyLink(hash,b){
 const all=()=>[...posts].sort((a,b)=>b.date.localeCompare(a.date))
 const topics=p=>'<div class="tags">'+p.tags.map(t=>'<button onclick="search(this.textContent.slice(2))"># '+esc(t)+'</button>').join('')+'</div>'
 const by=p=>'<div class="by"><canvas class="mini" width="29" height="29" data-art="fox"></canvas><strong>navi</strong> @navi_net · '+esc(p.date.replaceAll('-','.'))+'</div>'
-function list(arr){feed.innerHTML=arr.map(p=>`<article class="post"><div class="row" style="margin:0;gap:0">${by(p)}<button class="ico" aria-label="記事リンクをコピー" onclick="copyLink('#post-${p.id}',this)">${icon('link')}</button></div><div class="row"><div><h2><a href="#post-${p.id}">${esc(p.title)}</a></h2><p>${esc(p.body.split('\n')[0])}</p>${topics(p)}</div><canvas class="thumb" width="96" height="68" data-art="${p.art}"></canvas></div></article>`).join('');paint()}
+function summaryLine(p){
+  const text=cardSummary(p)
+  return text?'<p>'+esc(text)+'</p>':''
+}
+function list(arr){feed.innerHTML=arr.map(p=>`<article class="post"><div class="row" style="margin:0;gap:0">${by(p)}<button class="ico" aria-label="記事リンクをコピー" onclick="copyLink('#post-${p.id}',this)">${icon('link')}</button></div><div class="row"><div><h2><a href="#post-${p.id}">${esc(p.title)}</a></h2>${summaryLine(p)}${topics(p)}</div><canvas class="thumb" width="96" height="68" data-art="${p.art}"></canvas></div></article>`).join('');paint()}
 function openModal(title,html){$('label').textContent=title;content.innerHTML=html;if(!modal.open)modal.showModal();modal.scrollTop=0}
 function search(q=''){openModal('記事を検索','<div class="edit"><input id="query" aria-label="検索キーワード" placeholder="タイトル・本文・タグから検索"><div id="hits"></div></div>')
-let input=$('query');input.value=q;input.oninput=()=>{$('hits').innerHTML=all().filter(p=>[p.title,...p.tags,p.body].join(' ').toLowerCase().includes(input.value.trim().toLowerCase())).map(p=>'<a href="#post-'+p.id+'" onclick="if(location.hash===this.hash)route()">'+esc(p.title)+'</a>').join('')||'該当する記事はありません。'};input.oninput();input.focus()}
+let input=$('query');input.value=q;input.oninput=()=>{$('hits').innerHTML=all().filter(p=>[p.title,...p.tags,p.summary||'',p.body].join(' ').toLowerCase().includes(input.value.trim().toLowerCase())).map(p=>'<a href="#post-'+p.id+'" onclick="if(location.hash===this.hash)route()">'+esc(p.title)+'</a>').join('')||'該当する記事はありません。'};input.oninput();input.focus()}
 function route(){
 let hash=location.hash.slice(1)||'blog',tab=['about','work'].includes(hash)?hash:'blog'
 document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+tab))

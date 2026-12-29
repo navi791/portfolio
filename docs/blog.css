@@ -40,3 +40,9 @@ dialog:has(#writer){width:min(1100px,96%)}
 .cover-picker label:hover span{background:var(--bg)}
 .cover-picker input:checked+span{background:var(--tag);border-color:var(--accent);color:var(--accent);font-weight:700}
 .cover-picker input:focus-visible+span{outline:2px solid var(--fg);outline-offset:1px}
+#writer .summary-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+#writer .summary-tools label{margin-right:auto}
+#writer .summary-tools button{font-size:13px;padding:4px 10px}
+#writer #summary{margin:6px 0}
+#writer #summaryPreview{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;margin:0 0 14px;color:var(--sub)}
+.post .row>div:first-child{min-width:0;overflow-wrap:anywhere}

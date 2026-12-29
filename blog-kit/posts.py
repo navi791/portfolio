@@ -50,7 +50,7 @@ def read_note(path):
             if not row.strip():
                 continue
             key, sep, raw = row.partition(':')
-            if not sep or key not in ('id','title','date','tags','art') or key in meta:
+            if not sep or key not in ('id','title','date','tags','art','summary') or key in meta:
                 raise ValueError('設定を確認してね → '+row)
             raw = raw.strip()
             value = json.loads(raw) if raw.startswith(('"','[')) else raw

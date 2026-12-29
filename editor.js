@@ -12,10 +12,14 @@ const draft=()=>JSON.parse(localStorage.naviDrafts||'[]')
 const all=()=>[...draft(),...posts.filter(p=>!draft().some(x=>x.id===p.id))].sort((a,b)=>b.date.localeCompare(a.date))
 const topics=p=>'<div class="tags">'+p.tags.map(t=>'<button onclick="search(this.textContent.slice(2))"># '+esc(t)+'</button>').join('')+'</div>'
 const by=p=>'<div class="by"><canvas class="mini" width="29" height="29" data-art="fox"></canvas><strong>navi</strong> @navi_net · '+esc(p.date.replaceAll('-','.'))+(draft().some(x=>x.id===p.id)?'（下書き）':'')+'</div>'
-function list(arr){feed.innerHTML=arr.map(p=>`<article class="post"><div class="row" style="margin:0;gap:0">${by(p)}<button class="ico" aria-label="記事リンクをコピー" onclick="copyLink('#post-${p.id}',this)">${icon('link')}</button></div><div class="row"><div><h2><a href="#post-${p.id}">${esc(p.title)}</a></h2><p>${esc(p.body.split('\n')[0])}</p>${topics(p)}</div><canvas class="thumb" width="96" height="68" data-art="${p.art}"></canvas></div></article>`).join('');paint()}
+function summaryLine(p){
+  const text=cardSummary(p)
+  return text?'<p>'+esc(text)+'</p>':''
+}
+function list(arr){feed.innerHTML=arr.map(p=>`<article class="post"><div class="row" style="margin:0;gap:0">${by(p)}<button class="ico" aria-label="記事リンクをコピー" onclick="copyLink('#post-${p.id}',this)">${icon('link')}</button></div><div class="row"><div><h2><a href="#post-${p.id}">${esc(p.title)}</a></h2>${summaryLine(p)}${topics(p)}</div><canvas class="thumb" width="96" height="68" data-art="${p.art}"></canvas></div></article>`).join('');paint()}
 function openModal(title,html){$('label').textContent=title;content.innerHTML=html;if(!modal.open)modal.showModal();modal.scrollTop=0}
 function search(q=''){openModal('記事を検索','<div class="edit"><input id="query" aria-label="検索キーワード" placeholder="タイトル・本文・タグから検索"><div id="hits"></div></div>')
-let input=$('query');input.value=q;input.oninput=()=>{$('hits').innerHTML=all().filter(p=>[p.title,...p.tags,p.body].join(' ').toLowerCase().includes(input.value.trim().toLowerCase())).map(p=>'<a href="#post-'+p.id+'" onclick="if(location.hash===this.hash)route()">'+esc(p.title)+'</a>').join('')||'該当する記事はありません。'};input.oninput();input.focus()}
+let input=$('query');input.value=q;input.oninput=()=>{$('hits').innerHTML=all().filter(p=>[p.title,...p.tags,p.summary||'',p.body].join(' ').toLowerCase().includes(input.value.trim().toLowerCase())).map(p=>'<a href="#post-'+p.id+'" onclick="if(location.hash===this.hash)route()">'+esc(p.title)+'</a>').join('')||'該当する記事はありません。'};input.oninput();input.focus()}
 function readNote(source, filename){
   let body=source.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n')
   const meta=Object.create(null)
@@ -24,7 +28,7 @@ function readNote(source, filename){
     if(!match) throw Error('先頭の設定を --- で閉じてね')
     for(const row of match[1].split('\n')){
       if(!row.trim()) continue
-      const pair=row.match(/^(id|date|title|tags|art):\s*(.*)$/)
+      const pair=row.match(/^(id|date|title|tags|art|summary):\s*(.*)$/)
       if(!pair || pair[1] in meta) throw Error('設定を確認してね → '+row)
       const [,key,raw]=pair, value=raw.trim()
       meta[key]=/^["\[]/.test(value)?JSON.parse(value):value
@@ -48,7 +52,7 @@ function readNote(source, filename){
   return {...meta,body}
 }
 function noteText(p){
-  return ['---','id: '+p.id,'title: '+JSON.stringify(p.title),'date: '+p.date,'tags: '+JSON.stringify(p.tags),'art: '+p.art,'---',p.body].join('\n')
+  return ['---','id: '+p.id,'title: '+JSON.stringify(p.title),'date: '+p.date,'tags: '+JSON.stringify(p.tags),'art: '+p.art,...(p.summary?['summary: '+JSON.stringify(p.summary)]:[]),'---',p.body].join('\n')
 }
 function downloadBlog(name,text){
   const a=document.createElement('a')
@@ -65,6 +69,11 @@ function editor(id){
     <button type="button" class="outline" id="saveMD">.md を保存</button>
     <span class="sub" id="fileName"></span></div>
     <label>タイトル<input required name="title" maxlength="120" placeholder="記事のタイトル"></label>
+    <div class="summary-tools"><label for="summary">一覧の紹介文（任意）</label>
+      <button class="outline" type="button" id="useSelection">本文の選択範囲を使う</button>
+      <button class="outline" type="button" id="autoSummary">自動に戻す</button></div>
+    <input id="summary" name="summary" placeholder="空欄なら見出しを飛ばして本文から自動で抜粋" aria-describedby="summaryPreview">
+    <div id="summaryPreview"></div>
     <div class="fields"><label>タグ（カンマ区切り）<input name="tags" placeholder="OSPF, Cisco"></label>
     <label>日付<input required type="date" name="date"></label>
     <label>記事 ID<input required pattern="[a-zA-Z0-9_\\-]+" name="id"></label></div>
@@ -74,7 +83,7 @@ function editor(id){
       ${Object.entries(covers).map(([key,[label]])=>`<label><input type="radio" name="art" value="${key}"><span><canvas width="96" height="68" data-cover="${key}" aria-hidden="true"></canvas>${label}</span></label>`).join('')}
       </fieldset>
     </details>
-    <div class="split"><label>本文 · Markdown<textarea required name="body" placeholder="最初の行は一覧にも表示されるよ。"></textarea></label>
+    <div class="split"><label>本文 · Markdown<textarea required name="body" placeholder="見出しから書き始めても大丈夫だよ。"></textarea></label>
     <div>プレビュー<span class="sub" id="count"></span><article class="prose" id="live"></article></div></div>
     <div class="tools"><button class="outline primary">下書きを保存</button>
     <button id="publishJS" type="button" class="outline">この1本を反映した posts.js を出力</button>
@@ -90,6 +99,8 @@ function editor(id){
   let dirty=false
   function data(){
     const p=Object.fromEntries(new FormData(form))
+    p.summary=(p.summary||'').trim()
+    if(!p.summary)delete p.summary
     p.tags=p.tags.split(/[,、，]/).map(t=>t.trim()).filter(Boolean)
     p.art=p.art||'cli'
     return p
@@ -102,14 +113,32 @@ function editor(id){
       $('coverName').textContent=covers[p.art][0]
     }
     $('fileName').textContent=p.id+'.md'
+    $('summaryPreview').textContent=(p.summary?'一覧 · ':'自動 · ')+(cardSummary(p)||'本文を入力するとここに表示されます')
     $('count').textContent='  ·  '+p.body.length+' 文字'
     $('live').innerHTML='<h2>'+esc(p.title||'無題')+'</h2><div class="sub">'+esc([p.date,...p.tags].join('  ·  '))+'</div>'+blogHTML(p.body)
   }
   function fill(p){
+    fields.namedItem('summary').value=p.summary||''
     fields.namedItem('art').value=Object.hasOwn(covers,p.art)?p.art:'cli'
     for(const key of ['title','id','date','body','tags']) fields.namedItem(key).value=Array.isArray(p[key])?p[key].join(', '):p[key]
     preview()
   }
+  function setSummary(value){
+    const field=fields.namedItem('summary')
+    if(field.value && value!==field.value && !confirm('今の紹介文を'+(value?'選択した文章に置き換える？':'消して自動表示に戻す？')))return
+    field.value=value
+    dirty=true
+    status.textContent='未保存'
+    preview()
+    field.focus()
+  }
+  $('useSelection').onclick=()=>{
+    const body=fields.namedItem('body')
+    const selected=body.value.slice(body.selectionStart,body.selectionEnd).trim()
+    if(!selected){alert('本文の入力欄で、使いたい文章を選択してね。');body.focus();return}
+    setSummary(selected.replace(/\s*\n\s*/g,' '))
+  }
+  $('autoSummary').onclick=()=>setSummary('')
   fill(current)
   form.oninput=e=>{if(e.target.id!=='mdFile'){dirty=true;status.textContent='未保存';preview()}}
   $('importMD').onclick=()=>$('mdFile').click()
