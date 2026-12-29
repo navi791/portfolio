@@ -3,7 +3,7 @@ const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[k]+'
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const $=id=>document.getElementById(id), feed=$('feed'),modal=$('modal'),content=$('content'),theme=$('theme')
 document.querySelectorAll('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin',icon(e.dataset.i)))
-function paint(){document.querySelectorAll('[data-art]').forEach(e=>art(e,e.dataset.art))}
+function paint(){document.querySelectorAll('[data-art]').forEach(e=>e.classList.contains('thumb')?drawCover(e,e.dataset.art):art(e,e.dataset.art))}
 function mode(d){document.body.classList.toggle('dark',d);theme.innerHTML=icon(d?'sun':'moon')}
 mode(localStorage.mode==='dark');theme.onclick=()=>{mode(!document.body.classList.contains('dark'));localStorage.mode=document.body.className}
 paint()
@@ -44,7 +44,7 @@ function readNote(source, filename){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(meta.date)||!Number.isFinite(Date.parse(meta.date))||new Date(meta.date).toISOString().slice(0,10)!==meta.date) throw Error('日付は YYYY-MM-DD 形式で指定してね')
   meta.tags??=''
   meta.art??='cli'
-  if(!['cli','switch','wifi'].includes(meta.art)) throw Error('art は cli / switch / wifi のいずれかだよ')
+  if(!Object.hasOwn(covers,meta.art)) throw Error('art を確認してね → '+Object.keys(covers).join(', '))
   return {...meta,body}
 }
 function noteText(p){
@@ -58,7 +58,7 @@ function downloadBlog(name,text){
   setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 function editor(id){
-  let current=all().find(x=>x.id===id)||{id:'post-'+Date.now(),title:'',date:new Date().toLocaleDateString('sv-SE'),tags:[],body:'',art:'cli'}
+  const current=all().find(x=>x.id===id)||{id:'post-'+Date.now(),title:'',date:new Date().toLocaleDateString('sv-SE'),tags:[],body:'',art:'cli'}
   openModal('記事を書く',`<form id="writer">
     <div class="tools"><input type="file" id="mdFile" accept=".md,text/markdown" hidden>
     <button type="button" class="outline" id="importMD">.md を開く</button>
@@ -68,6 +68,12 @@ function editor(id){
     <div class="fields"><label>タグ（カンマ区切り）<input name="tags" placeholder="OSPF, Cisco"></label>
     <label>日付<input required type="date" name="date"></label>
     <label>記事 ID<input required pattern="[a-zA-Z0-9_\\-]+" name="id"></label></div>
+    <details class="cover-picker">
+      <summary><canvas id="chosen" width="96" height="68" aria-hidden="true"></canvas>サムネイル <strong id="coverName"></strong><span>選び直す</span></summary>
+      <fieldset><legend>記事一覧に表示する絵</legend>
+      ${Object.entries(covers).map(([key,[label]])=>`<label><input type="radio" name="art" value="${key}"><span><canvas width="96" height="68" data-cover="${key}" aria-hidden="true"></canvas>${label}</span></label>`).join('')}
+      </fieldset>
+    </details>
     <div class="split"><label>本文 · Markdown<textarea required name="body" placeholder="最初の行は一覧にも表示されるよ。"></textarea></label>
     <div>プレビュー<span class="sub" id="count"></span><article class="prose" id="live"></article></div></div>
     <div class="tools"><button class="outline primary">下書きを保存</button>
@@ -80,21 +86,27 @@ function editor(id){
     <details><summary>従来の一括出力</summary><button class="outline" type="button" id="export">全下書きを含めて posts.js を出力</button></details>
     </form>`)
   const form=$('writer'), fields=form.elements, status=$('status')
+  form.querySelectorAll('[data-cover]').forEach(c=>drawCover(c,c.dataset.cover))
   let dirty=false
   function data(){
     const p=Object.fromEntries(new FormData(form))
     p.tags=p.tags.split(/[,、，]/).map(t=>t.trim()).filter(Boolean)
-    p.art=current.art
+    p.art=p.art||'cli'
     return p
   }
   function preview(){
     const p=data()
+    if($('chosen').dataset.key!==p.art){
+      drawCover($('chosen'),p.art)
+      $('chosen').dataset.key=p.art
+      $('coverName').textContent=covers[p.art][0]
+    }
     $('fileName').textContent=p.id+'.md'
     $('count').textContent='  ·  '+p.body.length+' 文字'
     $('live').innerHTML='<h2>'+esc(p.title||'無題')+'</h2><div class="sub">'+esc([p.date,...p.tags].join('  ·  '))+'</div>'+blogHTML(p.body)
   }
   function fill(p){
-    current=p
+    fields.namedItem('art').value=Object.hasOwn(covers,p.art)?p.art:'cli'
     for(const key of ['title','id','date','body','tags']) fields.namedItem(key).value=Array.isArray(p[key])?p[key].join(', '):p[key]
     preview()
   }

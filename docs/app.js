@@ -3,7 +3,7 @@ const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[k]+'
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const $=id=>document.getElementById(id), feed=$('feed'),modal=$('modal'),content=$('content')
 document.querySelectorAll('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin',icon(e.dataset.i)))
-function paint(){document.querySelectorAll('[data-art]').forEach(e=>art(e,e.dataset.art))}
+function paint(){document.querySelectorAll('[data-art]').forEach(e=>e.classList.contains('thumb')?drawCover(e,e.dataset.art):art(e,e.dataset.art))}
 paint()
 const copyTimers=new WeakMap()
 async function copyLink(hash,b){

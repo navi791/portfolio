@@ -31,7 +31,7 @@ blog-kit/example.md をリポジトリ外にコピーして書く。ブラウザ
 
 ## 対応する書式
 
-example.md の冒頭が設定の例。各項目は1行で指定。一般の YAML 全体には非対応。title は通常の文字列か JSON の二重引用符、tags はカンマ区切りか JSON 配列。art は cli / switch / wifi。id は半角英数字と - と _。date は YYYY-MM-DD。
+example.md の冒頭が設定の例。各項目は1行で指定。一般の YAML 全体には非対応。title は通常の文字列か JSON の二重引用符、tags はカンマ区切りか JSON 配列。art は下記のサムネイル ID。id は半角英数字と - と _。date は YYYY-MM-DD。
 
 設定なしの .md も対応。先頭の「# タイトル」かファイル名をタイトル、取り込み日を日付に使う。英数字と - と _ で付けたファイル名は ID に使う。日本語ファイル名の場合は id を明示すること（ブラウザでは自動採番、Python では指定必須）。更新時に日付を維持するには date も明示する。
 
@@ -51,3 +51,18 @@ example.md の冒頭が設定の例。各項目は1行で指定。一般の YAML
     git add docs/posts.js
     git commit -m "docs: OSPFの隣接関係についての記事を追加"
     git push
+
+## サムネイル
+
+「記事を書く」→「サムネイル」を開いて絵を選ぶ。選択したら同じ欄を押して閉じられる。下書き・Markdown・公開用データのすべてに選んだ絵の ID が保存される。本文の画像とは別に記事一覧で使用する。
+
+.md から指定する場合は先頭の設定に `art: cat` のように1行書く。省略時は cli。
+
+| ID | 絵 | ID | 絵 |
+| --- | --- | --- | --- |
+| cli | ターミナル | switch | スイッチ |
+| wifi | Wi-Fi | rack | サーバー |
+| network | 構成図 | cable | LANケーブル |
+| cloud | クラウド | lock | セキュリティ |
+| code | プログラム | notes | 学習ノート |
+| night | 夜の街 | cat | おやすみ猫 |
