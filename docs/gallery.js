@@ -16,7 +16,19 @@
   .pl-heading{display:flex;align-items:baseline;gap:12px}
   .pl-heading h2{font-size:24px;letter-spacing:-.04em}
   .pl-count,.pl-date,.pl-actions{color:var(--sub);font-size:14px}
-  .pl-actions select{color:inherit;background:var(--paper);font:inherit;padding:6px;border:1px solid var(--line);border-radius:8px}
+  .photo-log .pl-actions{gap:12px}
+  .pl-actions select{
+    -webkit-appearance:none;appearance:none;cursor:pointer;color:inherit;
+    font:inherit;line-height:1.4;padding:8px 36px 8px 12px;
+    border:1px solid var(--line);border-radius:8px;background-color:var(--paper);
+    background-image:linear-gradient(45deg,transparent 42%,currentColor 42% 60%,transparent 60%),
+      linear-gradient(-45deg,transparent 42%,currentColor 42% 60%,transparent 60%);
+    background-position:right 17px center,right 12px center;
+    background-repeat:no-repeat;background-size:5px 6px
+  }
+  @media(forced-colors:active){
+    .pl-actions select{appearance:auto;background-image:none;padding-right:12px}
+  }
   .pl-tags{margin:14px 0 22px}
   .pl-tag{padding:5px 13px;font-size:14px;border:1px solid var(--line);border-radius:32px;overflow-wrap:anywhere}
   .pl-tag[aria-pressed=true]{background:var(--accent);color:var(--paper);border-color:transparent}
