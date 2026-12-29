@@ -117,7 +117,7 @@ return}
 if(type==='fox'){
 sky('#a299ff','#e5cbff')
 g.save()
-if(canvas.classList?.contains('avatar'))g.translate(0,2)
+g.translate(0,2)
 let rows=[
 '   ##         ##   ',
 '  #oo#       #oo#  ',
