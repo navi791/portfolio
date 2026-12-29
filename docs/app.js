@@ -5,7 +5,29 @@ const $=id=>document.getElementById(id), feed=$('feed'),modal=$('modal'),content
 document.querySelectorAll('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin',icon(e.dataset.i)))
 function paint(){document.querySelectorAll('[data-art]').forEach(e=>art(e,e.dataset.art))}
 paint()
-async function copyLink(hash,b){let url=location.href.split('#')[0]+hash;try{await navigator.clipboard.writeText(url);let prev=b.innerHTML;b.innerHTML='コピー済み';setTimeout(()=>b.innerHTML=prev,1300)}catch{prompt('リンクをコピー',url)}}
+const copyTimers=new WeakMap()
+async function copyLink(hash,b){
+  const url=location.href.split('#')[0]+hash
+  try{await navigator.clipboard.writeText(url)}
+  catch{prompt('リンクをコピー',url);return}
+  if(!b.isConnected)return
+  clearTimeout(copyTimers.get(b))
+  let note=b.querySelector('.copy-note')
+  if(!note){
+    note=document.createElement('span')
+    note.className='copy-note'
+    note.setAttribute('role','status')
+    const compact=b.classList.contains('ico')
+    const side=b.getBoundingClientRect().left>=130?'right':'left'
+    b.style.position='relative'
+    note.style.cssText='position:absolute;pointer-events:none;white-space:nowrap;font:600 13px/1.5 system-ui,sans-serif;border-radius:18px;display:grid;place-items:center;'+
+      (compact?side+':calc(100% + 8px);top:50%;transform:translateY(-50%);padding:5px 12px;background:var(--tag);color:var(--accent);box-shadow:0 1px 5px #18163022':'inset:0;background:var(--paper);color:var(--accent)')
+    b.append(note)
+  }
+  note.textContent='コピー済み'
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)note.animate?.([{opacity:0},{opacity:1}],{duration:130})
+  copyTimers.set(b,setTimeout(()=>{note.remove();copyTimers.delete(b)},1300))
+}
 const all=()=>[...posts].sort((a,b)=>b.date.localeCompare(a.date))
 const topics=p=>'<div class="tags">'+p.tags.map(t=>'<button onclick="search(this.textContent.slice(2))"># '+esc(t)+'</button>').join('')+'</div>'
 const by=p=>'<div class="by"><canvas class="mini" width="29" height="29" data-art="fox"></canvas><strong>navi</strong> @navi_net · '+esc(p.date.replaceAll('-','.'))+'</div>'
