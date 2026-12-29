@@ -64,18 +64,21 @@ section{padding:20px 0}h2{margin-bottom:12px}.details{margin-top:0}
   body.dark .tech li{color:#d7cbff;background:var(--tag)}
 }
 </style>
-<link rel="stylesheet" href="header.css">
+<link rel="stylesheet" href="header.css?v=2">
 </head>
 <body>
 <header class="site-header">
   <div class="bar">
     <a class="brand" href="index.html#blog"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l7 7-7 7M13 19h8"/></svg></b>navi.log</a>
-    <a class="switch-view" href="index.html" aria-label="SNSに切り替える">SNS</a>
+    <div class="switch-view" role="group" aria-label="表示切替">
+      <a href="index.html">SNS</a>
+      <span aria-current="page">Portfolio</span>
+    </div>
     <a class="ico" href="index.html#search" aria-label="SNSで記事を検索"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6"/></svg></a>
     <button class="ico" id="theme" aria-label="配色を切り替え"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
   </div>
 </header>
-<script src="header.js"></script>
+<script src="header.js?v=2"></script>
 <div class="wrap">
 <main>
 <div class="hero">

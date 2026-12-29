@@ -29,20 +29,44 @@
 }
 .site-header .brand svg {stroke-width:2.6}
 .site-header .switch-view {
-  font-size:14px; font-weight:600; padding:5px 10px; white-space:nowrap;
-  width:86px; border:1px solid var(--line,#e5e7ef); border-radius:30px;
+  display:grid; grid-template-columns:60px 92px; gap:2px; flex:none;
+  padding:4px; border-radius:12px; background:#eeedf7;
+  font-size:14px; line-height:1.5; white-space:nowrap;
+}
+.site-header .switch-view > * {
+  display:grid; place-items:center; min-height:30px;
+  color:#58576b; border-radius:9px;
+}
+.site-header .switch-view a:hover {color:#50409a; background:#ffffff70}
+.site-header .switch-view [aria-current] {
+  background:white; color:#50409a; font-weight:650;
+  box-shadow:0 1px 4px #1820481a;
+}
+.dark .site-header .switch-view {background:#10111c}
+.dark .site-header .switch-view a {color:#b8bed5}
+.dark .site-header .switch-view a:hover {background:#23253a; color:white}
+.dark .site-header .switch-view [aria-current] {
+  background:#383352; color:#e2d9ff; box-shadow:0 1px 4px #0003;
 }
 .site-header .ico {width:34px; height:34px; border-radius:50%}
-.site-header :is(.ico,.switch-view):hover {background:var(--tag,#f3f1ff)}
+.site-header .ico:hover {background:var(--tag,#f3f1ff)}
 @media(max-width:680px){
   .site-header .bar {height:55px; gap:6px}
   .site-header .brand {font-size:20px}
+  .site-header .switch-view {grid-template-columns:46px 76px; font-size:13px; padding:3px}
 }
-@media(max-width:359px){
+@media(max-width:399px){
   .site-header .bar {gap:3px}
   .site-header .brand {font-size:17px; gap:5px}
   .site-header .brand b {width:29px; height:29px}
-  .site-header .switch-view {width:76px; padding-inline:5px; font-size:13px}
+  .site-header .switch-view {grid-template-columns:40px 68px; font-size:12px}
+}
+@media(max-width:329px){
+  .site-header .brand b {display:none}
+}
+@media(max-width:289px){
+  .site-header .bar {flex-wrap:wrap; height:auto; padding:6px 0}
+  .site-header .switch-view {order:1; width:100%; justify-content:center}
 }
 @media print {
   .site-header :is(.switch-view,.ico) {display:none}
