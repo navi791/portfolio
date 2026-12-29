@@ -43,7 +43,7 @@ else if(tab==='about')feed.innerHTML='<section class="prose"><h2>ConvivialNet</h
 else list(all())
 
 let p=all().find(x=>'post-'+x.id===hash)
-if(p){openModal('技術ブログ','<article class="prose">'+by(p)+'<h2>'+esc(p.title)+'</h2>'+topics(p)+p.body.split(/\n\s*\n/).map(s=>s.startsWith('    ')?'<pre>'+esc(s.replace(/^    /gm,''))+'</pre>':s.startsWith('## ')?'<h3>'+esc(s.split('\n')[0].slice(3))+'</h3><p>'+esc(s.split('\n').slice(1).join('\n'))+'</p>':'<p>'+esc(s)+'</p>').join('')+'<button class="outline" onclick="copyLink(location.hash,this)">'+icon('link')+' リンクをコピー</button></article>');paint()}else modal.close()}
+if(p){openModal('技術ブログ','<article class="prose">'+by(p)+'<h2>'+esc(p.title)+'</h2>'+topics(p)+blogHTML(p.body)+'<button class="outline" onclick="copyLink(location.hash,this)">'+icon('link')+' リンクをコピー</button></article>');paint()}else modal.close()}
 modal.onclose=()=>{if(/^#(post-)/.test(location.hash))history.replaceState(null,'','#blog')}
 modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left)modal.close()}
 window.onhashchange=route;route()

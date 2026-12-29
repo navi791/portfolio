@@ -16,11 +16,134 @@ function list(arr){feed.innerHTML=arr.map(p=>`<article class="post"><div class="
 function openModal(title,html){$('label').textContent=title;content.innerHTML=html;if(!modal.open)modal.showModal();modal.scrollTop=0}
 function search(q=''){openModal('記事を検索','<div class="edit"><input id="query" aria-label="検索キーワード" placeholder="タイトル・本文・タグから検索"><div id="hits"></div></div>')
 let input=$('query');input.value=q;input.oninput=()=>{$('hits').innerHTML=all().filter(p=>[p.title,...p.tags,p.body].join(' ').toLowerCase().includes(input.value.trim().toLowerCase())).map(p=>'<a href="#post-'+p.id+'" onclick="if(location.hash===this.hash)route()">'+esc(p.title)+'</a>').join('')||'該当する記事はありません。'};input.oninput();input.focus()}
+function readNote(source, filename){
+  let body=source.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n')
+  const meta=Object.create(null)
+  if(body.startsWith('---\n')){
+    const match=body.match(/^---\n([\s\S]*?)\n---(?:\n|$)/)
+    if(!match) throw Error('先頭の設定を --- で閉じてね')
+    for(const row of match[1].split('\n')){
+      if(!row.trim()) continue
+      const pair=row.match(/^(id|date|title|tags|art):\s*(.*)$/)
+      if(!pair || pair[1] in meta) throw Error('設定を確認してね → '+row)
+      const [,key,raw]=pair, value=raw.trim()
+      meta[key]=/^["\[]/.test(value)?JSON.parse(value):value
+      if(key==='tags' && Array.isArray(meta[key]) && meta[key].every(t=>typeof t==='string')) meta[key]=meta[key].join(', ')
+      if(typeof meta[key]!=='string' || /[\r\n]/.test(meta[key])) throw Error(key+' の形式を確認してね')
+    }
+    body=body.slice(match[0].length)
+  }
+  const name=filename.replace(/\.md$/i,'')
+  meta.id??=/^[a-zA-Z0-9_-]+$/.test(name)?name:'post-'+Date.now()
+  if(!/^[a-zA-Z0-9_-]+$/.test(meta.id)) throw Error('ID は半角英数字、-、_ を使ってね')
+  if(!meta.title) {
+    meta.title=body.match(/^# (.+)/)?.[1]||name
+    body=body.replace(/^# .+\n?/,'')
+  }
+  meta.date??=new Date().toLocaleDateString('sv-SE')
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(meta.date)||!Number.isFinite(Date.parse(meta.date))||new Date(meta.date).toISOString().slice(0,10)!==meta.date) throw Error('日付は YYYY-MM-DD 形式で指定してね')
+  meta.tags??=''
+  meta.art??='cli'
+  if(!['cli','switch','wifi'].includes(meta.art)) throw Error('art は cli / switch / wifi のいずれかだよ')
+  return {...meta,body}
+}
+function noteText(p){
+  return ['---','id: '+p.id,'title: '+JSON.stringify(p.title),'date: '+p.date,'tags: '+JSON.stringify(p.tags),'art: '+p.art,'---',p.body].join('\n')
+}
+function downloadBlog(name,text){
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}))
+  a.download=name
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
 function editor(id){
-let p=all().find(x=>x.id===id)||{title:'',date:new Date().toLocaleDateString('sv-SE'),tags:[],body:'',art:'cli'}
-openModal('記事を書く','<form class="edit" id="form"><p class="sub">下書きはこのブラウザだけに保存されます。保存後に「記事を書く」を開き直して全記事を出力し、docs/posts.js を置き換えてください。未公開の下書きもすべて含まれます。</p><label>タイトル<input required maxlength="120" name="title" value="'+esc(p.title)+'"></label><label>日付<input required name="date" type="date" value="'+esc(p.date)+'"></label><label>タグ（カンマ区切り）<input name="tags" value="'+esc(p.tags.join(', '))+'"></label><label>本文<textarea name="body" required placeholder="最初の段落が一覧に表示されます。見出しは ## 、コードは行頭に半角スペース4つ。">'+esc(p.body)+'</textarea></label><button class="outline primary">下書きを保存</button><button type="button" class="outline" id="export">全記事を出力</button></form><div class="edit">記事を編集'+all().map(x=>'<a href="#write-'+x.id+'" onclick="if(location.hash===this.hash)route()">'+esc(x.title)+'</a>').join('')+'<a href="#write">新規作成</a></div>')
-$('form').onsubmit=e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target));data.tags=data.tags.split(/[,、，]/).map(x=>x.trim()).filter(Boolean);data.id=p.id||(crypto.randomUUID?.() || 'post'+Date.now());data.art=p.art;localStorage.naviDrafts=JSON.stringify([data,...draft().filter(x=>x.id!==data.id)]);location.hash='post-'+data.id}
-$('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['window.posts='+JSON.stringify(all(),null,2)],{type:'text/javascript'}));a.download='posts.js';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+  let current=all().find(x=>x.id===id)||{id:'post-'+Date.now(),title:'',date:new Date().toLocaleDateString('sv-SE'),tags:[],body:'',art:'cli'}
+  openModal('記事を書く',`<form id="writer">
+    <div class="tools"><input type="file" id="mdFile" accept=".md,text/markdown" hidden>
+    <button type="button" class="outline" id="importMD">.md を開く</button>
+    <button type="button" class="outline" id="saveMD">.md を保存</button>
+    <span class="sub" id="fileName"></span></div>
+    <label>タイトル<input required name="title" maxlength="120" placeholder="記事のタイトル"></label>
+    <div class="fields"><label>タグ（カンマ区切り）<input name="tags" placeholder="OSPF, Cisco"></label>
+    <label>日付<input required type="date" name="date"></label>
+    <label>記事 ID<input required pattern="[a-zA-Z0-9_\\-]+" name="id"></label></div>
+    <div class="split"><label>本文 · Markdown<textarea required name="body" placeholder="最初の行は一覧にも表示されるよ。"></textarea></label>
+    <div>プレビュー<span class="sub" id="count"></span><article class="prose" id="live"></article></div></div>
+    <div class="tools"><button class="outline primary">下書きを保存</button>
+    <button id="publishJS" type="button" class="outline">この1本を反映した posts.js を出力</button>
+    <output id="status" role="status"></output></div>
+    <p class="sub">下書きはこのブラウザに保存。記事 ID が同じなら更新、別の ID なら新規追加。公開にはファイルの反映と push が必要だよ。</p>
+    <details><summary>記事を選ぶ</summary><a href="#write" id="newPost">＋ 新規作成</a>
+    ${all().map(x=>'<a href="#write-'+x.id+'">'+esc(x.title)+(draft().some(d=>d.id===x.id)?'（下書き）':'')+'</a>').join('')}
+    </details>
+    <details><summary>従来の一括出力</summary><button class="outline" type="button" id="export">全下書きを含めて posts.js を出力</button></details>
+    </form>`)
+  const form=$('writer'), fields=form.elements, status=$('status')
+  let dirty=false
+  function data(){
+    const p=Object.fromEntries(new FormData(form))
+    p.tags=p.tags.split(/[,、，]/).map(t=>t.trim()).filter(Boolean)
+    p.art=current.art
+    return p
+  }
+  function preview(){
+    const p=data()
+    $('fileName').textContent=p.id+'.md'
+    $('count').textContent='  ·  '+p.body.length+' 文字'
+    $('live').innerHTML='<h2>'+esc(p.title||'無題')+'</h2><div class="sub">'+esc([p.date,...p.tags].join('  ·  '))+'</div>'+blogHTML(p.body)
+  }
+  function fill(p){
+    current=p
+    for(const key of ['title','id','date','body','tags']) fields.namedItem(key).value=Array.isArray(p[key])?p[key].join(', '):p[key]
+    preview()
+  }
+  fill(current)
+  form.oninput=e=>{if(e.target.id!=='mdFile'){dirty=true;status.textContent='未保存';preview()}}
+  $('importMD').onclick=()=>$('mdFile').click()
+  $('mdFile').onchange=async e=>{
+    const file=e.target.files[0]
+    e.target.value=''
+    if(!file) return
+    try {
+      const p=readNote(await file.text(),file.name)
+      if(dirty&&!confirm('未保存の入力を置き換える？')) return
+      fill(p)
+      dirty=true
+      status.textContent='読み込み完了 · 未保存'
+    } catch(err){alert(err.message)}
+  }
+  function check(){
+    if(!form.reportValidity()) return false
+    const p=data()
+    if(!p.title.trim()||!p.body.trim()){alert('タイトルと本文を入力してね');return false}
+    return true
+  }
+  form.onsubmit=e=>{
+    e.preventDefault()
+    if(!check()) return
+    const p=data()
+    if(draft().some(d=>d.id===p.id)&&!confirm('同じ ID の下書きを更新する？')) return
+    try{localStorage.naviDrafts=JSON.stringify([p,...draft().filter(x=>x.id!==p.id)])}
+    catch{alert('保存できなかったよ。.md を保存してね');return}
+    dirty=false
+    location.hash='post-'+p.id
+  }
+  $('saveMD').onclick=()=>{if(check()){const p=data();downloadBlog(p.id+'.md',noteText(p));status.textContent='.md をダウンロード中'}}
+  const output=arr=>downloadBlog('posts.js','window.posts='+JSON.stringify(arr,null,2)+';\n')
+  $('publishJS').onclick=()=>{
+    if(!check())return
+    const p=data(), old=posts.find(x=>x.id===p.id)
+    if(old&&!confirm('「'+old.title+'」を更新した posts.js を出力する？')) return
+    output([p,...posts.filter(x=>x.id!==p.id)])
+  }
+  $('export').onclick=()=>{if(confirm('保存済みの全下書きを含むよ。未保存の入力は含まれないよ。出力する？'))output(all())}
+  form.addEventListener('click',e=>{
+    const link=e.target.closest('a[href^="#write"]')
+    if(!link)return
+    if(dirty&&!confirm('未保存の入力を破棄する？')){e.preventDefault();return}
+    if(location.hash===link.hash){e.preventDefault();route()}
+  })
 }
 function route(){
 let hash=location.hash.slice(1)||'blog',tab=['about','work'].includes(hash)?hash:'blog'
@@ -30,7 +153,7 @@ else if(tab==='about')feed.innerHTML='<section class="prose"><h2>ConvivialNet</h
 else list(all())
 if(hash==='write'||hash.startsWith('write-'))return editor(hash.slice(6))
 let p=all().find(x=>'post-'+x.id===hash)
-if(p){openModal('技術ブログ','<article class="prose">'+by(p)+'<h2>'+esc(p.title)+'</h2>'+topics(p)+p.body.split(/\n\s*\n/).map(s=>s.startsWith('    ')?'<pre>'+esc(s.replace(/^    /gm,''))+'</pre>':s.startsWith('## ')?'<h3>'+esc(s.split('\n')[0].slice(3))+'</h3><p>'+esc(s.split('\n').slice(1).join('\n'))+'</p>':'<p>'+esc(s)+'</p>').join('')+'<button class="outline" onclick="copyLink(location.hash,this)">'+icon('link')+' リンクをコピー</button></article>');paint()}else modal.close()}
+if(p){openModal('技術ブログ','<article class="prose">'+by(p)+'<h2>'+esc(p.title)+'</h2>'+topics(p)+blogHTML(p.body)+'<a class="outline" href="#write-'+p.id+'">この記事を編集</a></article>');paint()}else modal.close()}
 modal.onclose=()=>{if(/^#(post-|write)/.test(location.hash))history.replaceState(null,'','#blog')}
 modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left)modal.close()}
 window.onhashchange=route;route()
