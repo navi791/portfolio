@@ -83,6 +83,13 @@ function editor(id){
       ${Object.entries(covers).map(([key,[label]])=>`<label><input type="radio" name="art" value="${key}"><span><canvas width="96" height="68" data-cover="${key}" aria-hidden="true"></canvas>${label}</span></label>`).join('')}
       </fieldset>
     </details>
+    <div class="tools md-tools" role="group" aria-label="本文の装飾">
+      <button type="button" class="outline" id="mdMajor">見出し</button>
+      <button type="button" class="outline" id="mdMinor">小見出し</button>
+      <button type="button" class="outline" id="mdStrong">太字</button>
+      <button type="button" class="outline" id="mdNote">💡 補足</button>
+      <span class="sub">本文を選択して使えます</span>
+    </div>
     <div class="split"><label>本文 · Markdown<textarea required name="body" placeholder="見出しから書き始めても大丈夫だよ。"></textarea></label>
     <div>プレビュー<span class="sub" id="count"></span><article class="prose" id="live"></article></div></div>
     <div class="tools"><button class="outline primary">下書きを保存</button>
@@ -141,6 +148,40 @@ function editor(id){
   $('autoSummary').onclick=()=>setSummary('')
   fill(current)
   form.oninput=e=>{if(e.target.id!=='mdFile'){dirty=true;status.textContent='未保存';preview()}}
+  function formatBody(kind){
+    const box=fields.namedItem('body'), text=box.value
+    let a=box.selectionStart,b=box.selectionEnd
+    if(kind==='strong'){
+      if(a===b || text.slice(a,b).includes('\n')){
+        box.focus()
+        status.textContent='太字にする箇所を1行の中で選んでね'
+        return
+      }
+    }else{
+      a=text.slice(0,a).lastIndexOf('\n')+1
+      if(b>a && text[b-1]==='\n')b--
+      const end=text.indexOf('\n',b)
+      b=end<0?text.length:end
+    }
+    const old=text.slice(a,b)
+    let value
+    if(kind==='strong'){
+      value=old.startsWith('**')&&old.endsWith('**')?old.slice(2,-2):'**'+old+'**'
+    }else if(kind==='note'){
+      value='> [!NOTE] 補足\n'+(old||'ここに補足を書く').split('\n').map(t=>'> '+t.replace(/^　/,'')).join('\n')
+    }else{
+      if(old.includes('\n')){status.textContent='見出しにする行を1つだけ選んでね';box.focus();return}
+      value=(kind==='major'?'## ':'### ')+(old.trim().replace(/^(?:#{1,3}|[-*]) +/,'')||'見出し')
+    }
+    box.focus()
+    box.setRangeText(value,a,b,'end')
+    if(!old)box.setSelectionRange(a+value.lastIndexOf(' ')+1,a+value.length)
+    box.dispatchEvent(new Event('input',{bubbles:true}))
+  }
+  $('mdMajor').onclick=()=>formatBody('major')
+  $('mdMinor').onclick=()=>formatBody('minor')
+  $('mdStrong').onclick=()=>formatBody('strong')
+  $('mdNote').onclick=()=>formatBody('note')
   $('importMD').onclick=()=>$('mdFile').click()
   $('mdFile').onchange=async e=>{
     const file=e.target.files[0]

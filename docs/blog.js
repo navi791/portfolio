@@ -24,6 +24,12 @@
       if(paragraph.length) out.push('<p>'+inline(paragraph.join('\n'))+'</p>')
       paragraph=[]
     }
+    function heading(level,label){
+      const text=escape(label.replace(/\*\*([^*]+)\*\*|`([^`]+)`/g,'$1$2'))
+      const cls=level==='h4'?' class="subsection"':''
+      toc.push('<button type="button"'+cls+' data-section="'+toc.length+'">'+text+'</button>')
+      out.push('<'+level+'>'+inline(label)+'</'+level+'>')
+    }
     for(let i=0;i<lines.length;){
       let line=lines[i++], m
       if(!line.trim()) {flush();continue}
@@ -40,16 +46,32 @@
         out.push(block(code))
       } else if((m=line.match(/^(#{1,3}) +(.+)/))){
         flush()
-        const level=m[1].length===3?'h4':'h3'
-        toc.push('<button type="button" data-section="'+toc.length+'">'+escape(m[2])+'</button>')
-        out.push('<'+level+'>'+inline(m[2])+'</'+level+'>')
+        heading(m[1].length===3?'h4':'h3',m[2])
+      } else if(/^>($| )/.test(line)){
+        flush()
+        const quote=[line.replace(/^> ?/,'')]
+        while(i<lines.length && /^>($| )/.test(lines[i]))quote.push(lines[i++].replace(/^> ?/,''))
+        const note=quote[0].match(/^\[!NOTE\](?:\s+(.+))?$/i)
+        if(note)quote.shift()
+        const copy=quote.join('\n').split(/\n\s*\n/).filter(Boolean).map(t=>'<p>'+inline(t)+'</p>').join('')
+        out.push(note?'<div class="article-note" role="note"><div class="note-label"><span aria-hidden="true">💡</span>'+escape(note[1]||'補足')+'</div>'+copy+'</div>':'<blockquote>'+copy+'</blockquote>')
       } else if(/^([-*]|\d+\.) +/.test(line)){
         flush()
         const ordered=/^\d/.test(line), tag=ordered?'ol':'ul', prefix=ordered?/^\d+\. +/:/^[-*] +/
         const items=[line]
         while(i<lines.length && prefix.test(lines[i])) items.push(lines[i++])
+        // A standalone topic followed immediately by full-width indented prose.
+        const topic=line.slice(2).trim()
+        if(!ordered && items.length===1 && /^- /.test(line) && /^　\S/.test(lines[i]||'') &&
+           topic.length>0 && topic.length<=36 && !/[。！？]$/.test(topic) && !/^\[/.test(topic)){
+          heading('h4',topic)
+          continue
+        }
         out.push('<'+tag+'>'+items.map(s=>'<li>'+inline(s.replace(prefix,''))+'</li>').join('')+'</'+tag+'>')
-      } else paragraph.push(line)
+      } else {
+        if(paragraph.length && /^(?:　|（)/.test(line))flush()
+        paragraph.push(line.replace(/^　/,''))
+      }
     }
     flush()
     return '<div class="blog-body">'+(toc.length>=2?'<details><summary>目次</summary>'+toc.join('')+'</details>':'')+out.join('')+'</div>'
@@ -84,7 +106,7 @@ function cardSummary(post){
       fence=s.slice(0,3)
       continue
     }
-    if(!s || /^(?:#{1,6}|---+$|___+$|\*\*\*+$|!\[|\|)/.test(s) || /^(?:    |\t)/.test(line)){
+    if(!s || /^(?:> ?\[!NOTE\]|#{1,6}|---+$|___+$|\*\*\*+$|!\[|\|)/.test(s) || /^(?:    |\t)/.test(line)){
       if(paragraph.length)break
       continue
     }

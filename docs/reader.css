@@ -64,3 +64,19 @@ html:not(.reading) header .reader-back,html:not(.reading) .reader-progress{displ
   .reading header .reader-back{display:none}
   .reading .reader-banner{height:34vw;object-fit:cover;object-position:79% center}
 }
+
+/* Keep topic boundaries visible even on long articles. */
+.reader-text .blog-body{letter-spacing:.018em;line-height:1.98;line-break:strict}
+.reader-text .blog-body p{margin:1.25em 0}
+.reader-text .blog-body h2:not(:first-child){margin-top:3em}
+.reader-text .blog-body h3{margin:2.15em 0 0.85em}
+.reader-text .blog-body :is(h2,h3)+p{margin-top:0}
+.reader-links .nested{position:relative;padding:7px 6px 7px 32px;line-height:1.65}
+.reader-links .nested:before{content:"";position:absolute;top:1.25em;left:17px;width:7px;height:1px;background:currentColor}
+.reader-links button:not(.nested){font-weight:600}
+.reader-links button[aria-current]{background:var(--tag);border-radius:0 7px 7px 0}
+@media(max-width:850px){
+  .reader-text .blog-body{letter-spacing:.01em;line-height:1.94}
+  .reader-text .blog-body h2:not(:first-child){margin-top:2.2em}
+  .reader-text .blog-body h3{margin-top:1.9em;font-size:18px}
+}

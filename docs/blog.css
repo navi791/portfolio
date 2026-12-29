@@ -46,3 +46,19 @@ dialog:has(#writer){width:min(1100px,96%)}
 #writer #summary{margin:6px 0}
 #writer #summaryPreview{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;margin:0 0 14px;color:var(--sub)}
 .post .row>div:first-child{min-width:0;overflow-wrap:anywhere}
+
+/* Long-form reading and editor preview */
+.blog-body strong{font-weight:750;color:var(--fg);background:linear-gradient(transparent 72%,var(--tag) 72%)}
+.blog-body blockquote{margin:24px 0;padding:3px 0 3px 18px;border-left:3px solid var(--accent);color:var(--sub)}
+.blog-body .article-note{background:#f3f1ff;border:1px solid #ded8ff;border-radius:13px;padding:16px 20px;margin:26px 0;font-size:.96em;line-height:1.9}
+.dark .blog-body .article-note{background:#1e1e34;border-color:#3d395e}
+.article-note .note-label{color:var(--accent);display:flex;align-items:baseline;gap:8px;font-weight:700}
+.blog-body :is(.article-note,blockquote) p,.reader-text .blog-body :is(.article-note,blockquote) p{margin:8px 0 0;white-space:pre-line}
+.blog-body blockquote p:first-child,.reader-text .blog-body blockquote p:first-child{margin-top:0}
+#live .blog-body h4,.reader-text .blog-body h3{line-height:1.6;margin:40px 0 18px;font-size:1.14em;font-weight:700;border-bottom:1px solid var(--line);padding-bottom:10px}
+#live .blog-body h3{border-left:4px solid var(--accent);padding-left:12px}
+#live .blog-body .subsection{padding-left:16px;font-size:.93em}
+#writer .md-tools{margin:14px 0 6px;gap:6px}
+#writer .md-tools button{font-size:13px;padding:4px 12px}
+#writer .md-tools span{font-size:12px;margin-left:4px}
+@media(max-width:600px){.blog-body .article-note{padding:14px;margin:20px 0}#writer .md-tools button{padding:4px 9px}}
