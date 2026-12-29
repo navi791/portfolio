@@ -1,0 +1,50 @@
+/* Shared by the SNS and portfolio pages. */
+.site-header {
+  background: var(--paper,white);
+  color: var(--fg,#1a2032);
+  border-bottom: 1px solid var(--line,#e5e7ef);
+  font: 16px/1.75 system-ui,'Hiragino Sans',sans-serif;
+}
+.site-header .bar {
+  width:94%; max-width:964px; margin:auto; height:68px;
+  display:flex; align-items:center; gap:16px;
+}
+.site-header :is(a,button) {
+  display:inline-flex; align-items:center; justify-content:center;
+  text-decoration:none; cursor:pointer; color:inherit; background:none;
+  font:inherit; border:0; padding:0; flex:none;
+}
+.site-header :is(a,button):hover {color:var(--accent,#6747d8)}
+.site-header :focus-visible {outline:3px solid #9985ef; outline-offset:3px}
+.site-header svg {
+  width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8;
+  stroke-linecap:round; stroke-linejoin:round; flex:none;
+}
+.site-header .brand {
+  font:800 24px ui-monospace,monospace; letter-spacing:-1px; gap:10px; margin-right:auto;
+}
+.site-header .brand b {
+  display:grid; place-items:center; background:#7150e8; color:white;
+  border-radius:10px; width:34px; height:34px;
+}
+.site-header .brand svg {stroke-width:2.6}
+.site-header .switch-view {
+  font-size:14px; font-weight:600; padding:5px 10px; white-space:nowrap;
+  width:86px; border:1px solid var(--line,#e5e7ef); border-radius:30px;
+}
+.site-header .ico {width:34px; height:34px; border-radius:50%}
+.site-header :is(.ico,.switch-view):hover {background:var(--tag,#f3f1ff)}
+@media(max-width:680px){
+  .site-header .bar {height:55px; gap:6px}
+  .site-header .brand {font-size:20px}
+}
+@media(max-width:359px){
+  .site-header .bar {gap:3px}
+  .site-header .brand {font-size:17px; gap:5px}
+  .site-header .brand b {width:29px; height:29px}
+  .site-header .switch-view {width:76px; padding-inline:5px; font-size:13px}
+}
+@media print {
+  .site-header :is(.switch-view,.ico) {display:none}
+  .site-header .bar {width:100%; height:50px}
+}

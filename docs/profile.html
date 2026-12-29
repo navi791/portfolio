@@ -9,17 +9,11 @@
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.8 system-ui,"Hiragino Sans","Yu Gothic",sans-serif;color:#192139;background:#fcfcff}
 .wrap{width:min(940px,90%);margin:auto}
-header,footer,.mode,.brand{display:flex;align-items:center}
-header,footer{justify-content:space-between;padding:20px 0}
-header{border-bottom:1px solid #e5e6f1}
+footer{display:flex;align-items:center}
+footer{justify-content:space-between;padding:20px 0}
 a{color:#5945ad;text-underline-offset:4px}
 a:hover{color:#332078}
 a:focus-visible{outline:3px solid #8d79df;outline-offset:4px}
-.brand{font:bold 22px monospace;letter-spacing:-1px;gap:9px;color:#171f39;text-decoration:none}
-.brand b{border-radius:9px;color:white;background:#6c52d7;font:700 17px/32px monospace;text-align:center;width:32px}
-.mode{background:#eeedf7;padding:4px;border-radius:12px;gap:2px;font-size:14px}
-.mode>*{padding:4px 15px;color:#58576b;text-decoration:none}
-.mode span{background:white;border-radius:9px;box-shadow:0 1px 4px #1820481a;color:#50409a;font-weight:650}
 .hero{display:grid;grid-template-columns:1.45fr 1fr;align-items:center;gap:44px;padding:46px 0}
 h1,h2,h3,p{margin:0}
 h1{font-size:clamp(36px,5vw,52px);line-height:1.15;letter-spacing:-.035em}
@@ -47,26 +41,42 @@ footer{border-top:1px solid #dedfec;font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 @media(max-width:710px){
-header{padding:14px 0}.mode>*{padding:4px 9px}.brand{font-size:18px;gap:6px}
 .hero{display:block;position:relative;padding:28px 0 24px}
 .hero>div{padding-top:4px}.school{font-size:14px;max-width:55%;margin:8px 0 20px}
 .art{position:absolute;right:0;top:28px;width:41%;max-width:150px;border-radius:12px}
 article,.details{display:block}article p{margin-top:6px}
 section{padding:20px 0}h2{margin-bottom:12px}.details{margin-top:0}
 }
-@media(max-width:350px){.brand b{display:none}.mode>*{padding:4px 7px}}
-@media print{@page{size:A4;margin:15mm}body{font-size:11pt;background:white}.mode,footer{display:none}.wrap{width:100%}.hero{padding:22px 0;display:grid}.art{position:static;width:100%;max-width:100%}.school{max-width:none}section{break-inside:avoid;padding:15px 0}article{display:grid}article+article{margin-top:12px}.details{display:grid}}
+@media print{@page{size:A4;margin:15mm}body{font-size:11pt;background:white}footer{display:none}.wrap{width:100%}.hero{padding:22px 0;display:grid}.art{position:static;width:100%;max-width:100%}.school{max-width:none}section{break-inside:avoid;padding:15px 0}article{display:grid}article+article{margin-top:12px}.details{display:grid}}
  .tech{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
 .tech li{font-size:13px;line-height:1.65;background:#efedfa;color:#53468d;border-radius:6px;padding:2px 9px}
 .lab{font-size:14px;color:#62559a;margin:3px 0 9px}
 .lab a{display:inline-block}
 .details h3{line-height:1.55}
 @media print{.hero{padding:12px 0}article+article{margin-top:12px}section{padding:14px 0}h2{margin-bottom:10px}.tech li{padding:0 6px}}
+@media screen{
+  body.dark{--bg:#10111c;--paper:#1c1e2d;--fg:#f7f6ff;--sub:#b8bed5;--line:#32354a;--accent:#baaaff;--tag:#323050;background:var(--bg);color:var(--fg)}
+  body.dark :is(p,ul){color:#d8d9e8}
+  body.dark :is(.school,.lab){color:var(--sub)}
+  body.dark :is(main,footer) :is(a,small){color:var(--accent)}
+  body.dark :is(main,footer) a:hover{color:#e2d9ff}
+  body.dark :is(section,footer){border-color:var(--line)}
+  body.dark .tech li{color:#d7cbff;background:var(--tag)}
+}
 </style>
+<link rel="stylesheet" href="header.css">
 </head>
-<body><div class="wrap">
-<header><a class="brand" href="index.html"><b>&gt;_</b>navi.log</a>
-<nav class="mode" aria-label="表示切替"><a href="index.html">SNS</a><span aria-current="page">Portfolio</span></nav></header>
+<body>
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="index.html#blog"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l7 7-7 7M13 19h8"/></svg></b>navi.log</a>
+    <a class="switch-view" href="index.html" aria-label="SNSに切り替える">SNS</a>
+    <a class="ico" href="index.html#search" aria-label="SNSで記事を検索"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6"/></svg></a>
+    <button class="ico" id="theme" aria-label="配色を切り替え"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
+  </div>
+</header>
+<script src="header.js"></script>
+<div class="wrap">
 <main>
 <div class="hero">
 <div><h1>navi .</h1><p class="school">中京大学 工学部 情報工学科</p>
