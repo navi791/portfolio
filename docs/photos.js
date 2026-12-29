@@ -1,14 +1,6 @@
 // Created by photo-kit
 window.portfolioPhotos = [
   {
-    "src": "photos/2026-12-26_%E6%97%A9%E8%B5%B7%E3%81%8D%E3%81%AF%E4%B8%89%E6%96%87%E3%81%AE%E5%BE%B3%23%E6%97%A5%E5%B8%B8.jpg",
-    "tags": [
-      "日常"
-    ],
-    "title": "早起きは三文の徳",
-    "date": "2026-12-26"
-  },
-  {
     "src": "photos/2026-11-22_%23%E6%97%85%E8%A1%8C.jpg",
     "tags": [
       "旅行"
@@ -135,21 +127,6 @@ window.portfolioPhotos = [
     ],
     "title": "勉強会ついでに観光",
     "date": "2025-11-08"
-  },
-  {
-    "src": "photos/2025-11-03_%23%E6%99%AF%E8%89%B2.jpg",
-    "tags": [
-      "景色"
-    ],
-    "date": "2025-11-03"
-  },
-  {
-    "src": "photos/2025-10-07_%E5%B8%B0%E3%82%8A%E9%81%93%23%E6%97%85%E8%A1%8C.jpg",
-    "tags": [
-      "旅行"
-    ],
-    "title": "帰り道",
-    "date": "2025-10-07"
   },
   {
     "src": "photos/2025-10-07_%23%E6%97%85%E8%A1%8C.jpg",
