@@ -5,15 +5,6 @@
   const read=()=>JSON.parse(localStorage.getItem(key)||'[]')
   const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
   const serialize=items=>'window.posts='+JSON.stringify(items,null,2)+';\n'
-  function matches(raw){
-    const text=raw.trim().replace(/;$/,'').trim().replace(/\r\n/g,'\n')
-    if(!text.startsWith('window.posts=')) return false
-    try{return JSON.stringify(JSON.parse(text.slice(13)))===JSON.stringify(records)}
-    catch{
-      const legacy=records.map(p=>"{id:'"+p.id+"',title:'"+p.title+"',date:'"+p.date+"',tags:['"+p.tags.join("','")+"'],art:'"+p.art+"',body:`"+p.body+"`}")
-      return text==='window.posts=[\n'+legacy.join(',\n')+']'
-    }
-  }
   const dialog=document.createElement('dialog')
   dialog.id='post-manager'
   dialog.setAttribute('aria-label','記事管理')
@@ -42,7 +33,7 @@
   const get=id=>dialog.querySelector('#'+id)
   function show(drafts=false){
     const data=drafts?read():records
-    const direct=!drafts&&typeof window.showOpenFilePicker==='function'
+    const direct=!drafts
     dialog.innerHTML=`<div class="actions"><b>記事管理</b><button class="outline" id="done">閉じる</button></div>
       <div class="actions"><button class="outline" id="pub" aria-pressed="${!drafts}">公開用（${records.length}）</button>
       <button class="outline" id="local" aria-pressed="${drafts}">下書き（${read().length}）</button></div>
@@ -69,7 +60,7 @@
       const indices=checked()
       if(!indices.length)return
       const kept=data.filter((p,i)=>!indices.includes(i))
-      const action=drafts?'下書きを削除します。元には戻せません。':mode==='disk'?'次に選ぶ docs/posts.js を更新して、以下の記事を取り下げます。':'以下の記事を除いた posts.js をダウンロードします。'
+      const action=drafts?'下書きを削除します。元には戻せません。':mode==='disk'?'控えを作ってから手元の docs/posts.js を更新します。以下の記事を取り下げますか？':'以下の記事を除いた posts.js をダウンロードします。'
       if(!confirm(action+'\n\n'+indices.map(i=>'・'+data[i].title+' ('+data[i].id+')').join('\n')+'\n\n残り '+kept.length+'件。続けますか？'))return
       try{
         if(drafts){
@@ -82,14 +73,27 @@
         }
         const result=serialize(kept)
         if(mode==='disk'){
-          const [handle]=await window.showOpenFilePicker({multiple:false,types:[{description:'portfolio/docs/posts.js',accept:{'text/javascript':['.js']}}]})
-          const file=await handle.getFile()
-          if(file.name!=='posts.js'||!matches(await file.text()))throw Error('ファイルが一致しないので中止したよ。再読み込みして portfolio/docs/posts.js を選んでね。')
-          const writer=await handle.createWritable()
-          try{await writer.write(result);await writer.close()}catch(e){await writer.abort().catch(()=>{});throw e}
+          const hint='以前のサーバーを終了し、python3 blog-kit/serve.py で起動してね。'
+          dialog.querySelectorAll('button,input').forEach(e=>e.disabled=true)
+          notice.textContent='保存中…'
+          let payload
+          try{
+            const res=await fetch('/_navi/remove',{
+              method:'POST',headers:{'Content-Type':'application/json','X-Navi-Editor':'remove-v1'},
+              body:JSON.stringify({expected:records,ids:indices.map(i=>data[i].id)})
+            })
+            if(!res.headers.get('content-type')?.includes('application/json'))throw Error(hint)
+            payload=await res.json()
+            if(!res.ok)throw Error(payload.error||hint)
+            if(payload.remaining!==kept.length)throw Error('画面を再読み込みして記事を確認してね。')
+          }catch(e){
+            dialog.querySelectorAll('button,input').forEach(b=>b.disabled=false)
+            update()
+            throw Error(e instanceof TypeError?hint:e.message)
+          }
           records.splice(0,records.length,...kept)
           show()
-          get('notice').textContent='ローカルの posts.js を更新したよ。公開画面を確認してから push してね。'
+          get('notice').textContent=indices.length+'件を取り下げたよ。公開画面を確認してから push してね。控え → '+payload.backup
           if(typeof route==='function')route()
         }else{
           const a=document.createElement('a')
