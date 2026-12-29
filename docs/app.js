@@ -40,15 +40,16 @@ function openModal(title,html){$('label').textContent=title;content.innerHTML=ht
 function search(q=''){openModal('記事を検索','<div class="edit"><input id="query" aria-label="検索キーワード" placeholder="タイトル・本文・タグから検索"><div id="hits"></div></div>')
 let input=$('query');input.value=q;input.oninput=()=>{$('hits').innerHTML=all().filter(p=>[p.title,...p.tags,p.summary||'',p.body].join(' ').toLowerCase().includes(input.value.trim().toLowerCase())).map(p=>'<a href="#post-'+p.id+'" onclick="if(location.hash===this.hash)route()">'+esc(p.title)+'</a>').join('')||'該当する記事はありません。'};input.oninput();input.focus()}
 function route(){
+if(window.readerPage(location.hash.slice(1)||'blog',all(),false))return
 let hash=location.hash.slice(1)||'blog',tab=['about','work'].includes(hash)?hash:'blog'
 document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+tab))
 if(tab==='work')feed.innerHTML='<section class="prose"><h2>学園祭のWi-Fi運用</h2><p>来場者向けの無線LANを構築・運用しました。ArubaのアクセスポイントとCiscoのスイッチを使い、VLANによるネットワークの分離や端末からの速度測定に取り組みました。</p><h2>ChuNOG8 でのネットワーク構築</h2><p>イベントの通信環境を支えるNOCチームに参加しました。VyOSを使い、BGPの経路交換やDHCPリレー、IPv6のルータ広告を扱いました。</p><h2>ConvivialNet での技術教育</h2><p>大学のネットワーク部でサブリーダーと教育係を務めています。15人が参加した体験会では、LANケーブルを実際に作るプログラムを運営しました。</p></section>'
 else if(tab==='about')feed.innerHTML='<section class="prose"><h2>ConvivialNet</h2><p>中京大学の学生が運営するプロジェクトで、ネットワーク部のサブリーダーと教育係を務めています。体験会では、参加者と一緒にLANケーブルを作りました。</p><div class="by"><a class="outline" href="https://www.convivial.ne.jp/index.php" target="_blank" rel="noopener noreferrer">公式サイト</a><a class="outline" href="https://x.com/ConvivialNet" target="_blank" rel="noopener noreferrer">公式X（@ConvivialNet）</a></div><h2>ネットワークを学ぶ理由</h2><p>中京大学 工学部 情報工学科で学んでいます。イベント会場で利用者の端末が通信できるまでに、無線LANやスイッチ、ルータがどう連携するのかに興味があります。将来は通信事業者のネットワーク設計・構築に携わりたいです。</p><h3>検証や運用で使った技術</h3><p>Cisco IOS、VyOS、Aruba AP、VLAN、OSPF、BGP、IPv6、Linux、Docker</p><h3>研究テーマ</h3><p>機能安全通信における暗号方式の誤り伝搬特性を調べています。通信中に生じたビット誤りが復号後のデータにどう現れるかを、方式ごとに整理しています。</p><h3>取得資格</h3><p>ITパスポート、情報セキュリティマネジメント、生成AIパスポート</p></section>'
 else list(all())
 
-let p=all().find(x=>'post-'+x.id===hash)
-if(p){openModal('技術ブログ','<article class="prose">'+by(p)+'<h2>'+esc(p.title)+'</h2>'+topics(p)+blogHTML(p.body)+'<button class="outline" onclick="copyLink(location.hash,this)">'+icon('link')+' リンクをコピー</button></article>');paint()}else modal.close()}
-modal.onclose=()=>{if(/^#(post-)/.test(location.hash))history.replaceState(null,'','#blog')}
+if(modal.open)modal.close()
+}
+
 modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left)modal.close()}
 window.onhashchange=route;route()
 if(location.hash==='#search'){

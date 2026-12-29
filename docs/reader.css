@@ -1,0 +1,66 @@
+html:not(.reading) header .reader-back,html:not(.reading) .reader-progress{display:none}
+.reading header{position:sticky;top:0;z-index:8;background:var(--paper)}
+.reading header .bar{max-width:1000px;width:90%}
+.reading header .reader-back{font-size:14px;color:var(--sub);gap:7px;white-space:nowrap}
+.reading .reader-back svg{width:16px}
+.reading header .reader-back:hover{color:var(--accent)}
+.reading header :is(#manage-open,a[href="#write"]){display:none}
+.reader-progress{height:2px;position:absolute;bottom:-1px;left:0;width:100%;background:var(--accent);transform:scaleX(0);transform-origin:left;pointer-events:none}
+.reading main{max-width:1000px;width:90%;margin:30px auto 40px;overflow:visible;border:none;border-radius:0;background:transparent}
+.reading main>:not(#feed):not(footer){display:none}
+.reading .reader-banner{display:block;image-rendering:pixelated;width:100%;height:auto;border-radius:16px;margin:0 0 34px}
+.reader-grid{display:grid;grid-template-columns:minmax(0,1fr) 224px;gap:clamp(36px,5vw,68px);align-items:start}
+.reader-grid.reader-single{display:block;max-width:708px;margin:auto}
+.reader-text{min-width:0;overflow-wrap:anywhere}
+.reader-intro{border-bottom:1px solid var(--line);padding-bottom:30px}
+.reader-intro .mini{width:34px;height:34px}
+.reader-intro h1{margin:17px 0 16px;font-size:clamp(25px,3vw,36px);line-height:1.45;letter-spacing:.015em;text-wrap:balance}
+.reader-intro h1:focus,.reader-text .blog-body :is(h2,h3):focus{outline:none}
+.reader-intro .tags button{padding:3px 10px}
+.reader-text .blog-body{font-size:16.5px;line-height:2.05;letter-spacing:.025em;padding-top:12px}
+.reader-text .blog-body p{margin:15px 0;white-space:pre-line;color:var(--fg)}
+.dark .reader-text .blog-body p{color:#d9dbe9}
+.reader-text .blog-body :is(h2,h3){scroll-margin-top:100px;line-height:1.5;color:var(--fg);font-weight:700}
+.reader-text .blog-body h2{font-size:22px;margin:38px 0 16px;position:relative;padding-left:16px}
+.reader-text .blog-body h2:before{content:"";position:absolute;left:0;top:.23em;height:1.05em;width:4px;background:var(--accent);border-radius:3px}
+.reader-text .blog-body h2:first-child{margin-top:26px}
+.reader-text .blog-body h3{font-size:19px;margin:30px 0 12px}
+.reader-text .blog-body :is(ul,ol){padding-left:1.6em}
+.reader-text li::marker{color:var(--accent)}
+.reader-text .blog-body pre{letter-spacing:normal}
+.reader-aside{position:sticky;top:100px;min-width:0;max-height:calc(100vh - 130px);overflow:auto;padding:3px 0}
+.reader-label{display:flex;align-items:center;gap:9px;font-weight:700;margin:0 0 18px}
+.reader-label svg,.reader-next>span:last-child{color:var(--accent)}
+.reader-links button{display:block;text-align:left;font-size:14px;line-height:1.65;border-left:2px solid var(--line);padding:9px 4px 9px 16px;color:var(--sub);overflow-wrap:anywhere;width:100%}
+.reader-links .nested{padding-left:30px;font-size:13px}
+.reader-links button:is([aria-current],:hover){color:var(--accent);border-color:var(--accent)}
+.reader-links [aria-current]{font-weight:650}
+.reader-up{font-size:13px;color:var(--sub);margin-top:24px}
+.reader-mobile{display:none}
+.reader-end,.reader-next{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.reader-end{flex-wrap:wrap;margin:32px 0 24px;font-size:14px;color:var(--sub)}
+.reader-next{border-top:1px solid var(--line);padding:22px 0;text-align:left;font-size:17px;font-weight:650}
+.reader-next small{display:block;color:var(--sub);font-weight:400;font-size:13px;margin-bottom:5px}
+@media(max-width:850px){
+  .reading main{margin:20px auto 30px}
+  .reading .reader-banner{border-radius:12px;margin:0 0 24px}
+  .reader-grid{display:block}
+  .reader-aside{display:none}
+  .reader-mobile{display:block;border-bottom:1px solid var(--line);padding:12px 0;color:var(--sub);font-size:14px}
+  .reader-mobile summary{cursor:pointer}
+  .reader-mobile .reader-links{padding:10px 0}
+  .reader-intro{padding-bottom:20px}
+  .reader-intro .by{gap:7px;font-size:13px}
+  .reader-intro .mini{width:30px;height:30px}
+  .reader-intro h1{margin:14px 0 12px}
+  .reader-intro .tags{gap:5px}
+  .reader-intro .tags button{font-size:12px;padding:3px 7px}
+  .reader-text .blog-body{font-size:16px;line-height:1.95;letter-spacing:.01em}
+  .reader-text .blog-body h2{font-size:20px;margin:28px 0 13px}
+  .reader-text .blog-body h2:first-child{margin-top:16px}
+}
+@media(max-width:600px){
+  .reading header .bar{width:94%}
+  .reading header .reader-back{display:none}
+  .reading .reader-banner{height:34vw;object-fit:cover;object-position:79% center}
+}
