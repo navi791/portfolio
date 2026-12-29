@@ -70,7 +70,9 @@ def read_note(path):
     if datetime.date.fromisoformat(meta['date']).isoformat() != meta['date']:
         raise ValueError("日付は YYYY-MM-DD で指定してね")
     meta.setdefault('art','cli')
-    if meta['art'] not in ('cli','wifi','switch','rack','network','cable','cloud','lock','code','notes','night','cat'):
+    if meta['art'] not in ('cli','wifi','switch','rack','network','cable','cloud','lock','code','notes','night','cat',
+                             'router','ap','fiber','noc','route','packet','terminal','data',
+                             'merge','stamp','database','bug','talk','lab','foxdesk','catbox'):
         raise ValueError("art の値を blog-kit/README.md で確認してね")
     if not body.strip() or not meta['title'].strip() or len(meta['title'])>120:
         raise ValueError("タイトル（120文字以内）と本文を確認してね")
