@@ -31,19 +31,21 @@ window.portfolioPhotos = [
     "date": "2026-08-28"
   },
   {
-    "src": "photos/2026-08-27_%E5%B8%B0%E3%82%8A%E9%81%93%23ChuNOG8.jpg",
+    "src": "photos/2026-08-27_%E5%B8%B0%E3%82%8A%E9%81%93%40%E5%B2%90%E9%98%9C%E7%9C%8C%E9%AB%98%E5%B1%B1%E5%B8%82%23ChuNOG8.jpg",
     "tags": [
       "ChuNOG8"
     ],
     "title": "帰り道",
-    "date": "2026-08-27"
+    "date": "2026-08-27",
+    "location": "岐阜県高山市"
   },
   {
-    "src": "photos/2026-08-26_%23ChuNOG8.jpg",
+    "src": "photos/2026-08-26_%40%E5%B2%90%E9%98%9C%E7%9C%8C%E9%AB%98%E5%B1%B1%E5%B8%82%23ChuNOG8.jpg",
     "tags": [
       "ChuNOG8"
     ],
-    "date": "2026-08-26"
+    "date": "2026-08-26",
+    "location": "岐阜県高山市"
   },
   {
     "src": "photos/2026-08-25_%23%E6%97%85%E8%A1%8C.jpg",
@@ -74,11 +76,12 @@ window.portfolioPhotos = [
     "date": "2026-06-30"
   },
   {
-    "src": "photos/2026-06-29_%23IWSC2026.jpg",
+    "src": "photos/2026-06-29_%40%E9%9D%99%E5%B2%A1%E7%9C%8C%E9%9D%99%E5%B2%A1%E5%B8%82%23IWSC2026.jpg",
     "tags": [
       "IWSC2026"
     ],
-    "date": "2026-06-29"
+    "date": "2026-06-29",
+    "location": "静岡県静岡市"
   },
   {
     "src": "photos/2026-02-16___%23%E6%97%85%E8%A1%8C.jpg",
@@ -88,11 +91,12 @@ window.portfolioPhotos = [
     "date": "2026-02-16"
   },
   {
-    "src": "photos/2026-02-16_%23%E6%97%85%E8%A1%8C.jpg",
+    "src": "photos/2026-02-16_%40%E6%84%9B%E7%9F%A5%E7%9C%8C%E5%90%8D%E5%8F%A4%E5%B1%8B%E5%B8%82%23%E6%97%85%E8%A1%8C.jpg",
     "tags": [
       "旅行"
     ],
-    "date": "2026-02-16"
+    "date": "2026-02-16",
+    "location": "愛知県名古屋市"
   },
   {
     "src": "photos/2026-02-11_%40%E5%A4%A7%E9%98%AA%E5%BA%9C%23%E6%99%AF%E8%89%B2%23JANOG59.jpg",
