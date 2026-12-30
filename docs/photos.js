@@ -16,6 +16,14 @@ window.portfolioPhotos = [
     "date": "2026-10-31"
   },
   {
+    "src": "photos/2026-08-28_%40%E5%B2%90%E9%98%9C%E7%9C%8C%E9%AB%98%E5%B1%B1%E5%B8%82%23%E6%97%A5%E5%B8%B8.jpg",
+    "tags": [
+      "日常"
+    ],
+    "date": "2026-08-28",
+    "location": "岐阜県高山市"
+  },
+  {
     "src": "photos/2026-08-28_%23%E6%97%85%E8%A1%8C.jpg",
     "tags": [
       "旅行"
@@ -54,11 +62,12 @@ window.portfolioPhotos = [
     "date": "2026-08-24"
   },
   {
-    "src": "photos/2026-08-09_%23%E6%97%85%E8%A1%8C.jpg",
+    "src": "photos/2026-07-25_%40%E9%9D%99%E5%B2%A1%E7%9C%8C%E8%A2%8B%E4%BA%95%E5%B8%82%23%E6%97%A5%E5%B8%B8.jpg",
     "tags": [
-      "旅行"
+      "日常"
     ],
-    "date": "2026-08-09"
+    "date": "2026-07-25",
+    "location": "静岡県袋井市"
   },
   {
     "src": "photos/2026-06-30_%23IWSC2026.jpg",
