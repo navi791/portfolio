@@ -62,3 +62,18 @@ dialog:has(#writer){width:min(1100px,96%)}
 #writer .md-tools button{font-size:13px;padding:4px 12px}
 #writer .md-tools span{font-size:12px;margin-left:4px}
 @media(max-width:600px){.blog-body .article-note{padding:14px;margin:20px 0}#writer .md-tools button{padding:4px 9px}}
+
+/* Markdown tables in the editor and article reader */
+.blog-body .md-table{max-width:100%;min-width:0;overflow-x:auto;margin:22px 0 30px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.blog-body .md-table:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.md-table table{border-collapse:collapse;width:100%;font-size:.95em;line-height:1.65;font-variant-numeric:tabular-nums;letter-spacing:normal}
+.md-table :is(th,td){min-width:7em;max-width:32em;padding:12px 18px;vertical-align:top;overflow-wrap:anywhere;white-space:normal}
+.md-table th{font-weight:700;color:var(--accent);background:var(--tag)}
+.md-table td{border-top:1px solid var(--line)}
+.md-table td:first-child{font-weight:600}
+.md-table :is(th,td)+:is(th,td){border-left:1px solid var(--line)}
+.md-table .col-left{text-align:left}
+.md-table .col-center{text-align:center}
+.md-table .col-right{text-align:right}
+.md-table tbody tr:hover{background:var(--bg)}
+@media(max-width:600px){.md-table :is(th,td){padding:10px 12px}.md-table table{font-size:14px}}

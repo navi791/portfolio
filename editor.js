@@ -87,6 +87,7 @@ function editor(id){
       <button type="button" class="outline" id="mdMajor">見出し</button>
       <button type="button" class="outline" id="mdMinor">小見出し</button>
       <button type="button" class="outline" id="mdStrong">太字</button>
+      <button type="button" class="outline" id="mdTable" title="カーソル位置に2列の表を挿入">表を挿入</button>
       <button type="button" class="outline" id="mdNote">💡 補足</button>
       <span class="sub">本文を選択して使えます</span>
     </div>
@@ -181,6 +182,17 @@ function editor(id){
   $('mdMajor').onclick=()=>formatBody('major')
   $('mdMinor').onclick=()=>formatBody('minor')
   $('mdStrong').onclick=()=>formatBody('strong')
+  $('mdTable').onclick=()=>{
+    const box=fields.namedItem('body'), pos=box.selectionEnd
+    const prefix=box.value.slice(0,pos)
+    const pad=!prefix||prefix.endsWith('\n\n')?'':prefix.endsWith('\n')?'\n':'\n\n'
+    const sample='| 項目 | 内容 |\n| --- | --- |\n| 項目1 | 値1 |\n| 項目2 | 値2 |'
+    box.focus()
+    box.setRangeText(pad+sample+'\n\n',pos,pos,'end')
+    const first=pos+pad.length+2
+    box.setSelectionRange(first,first+2)
+    box.dispatchEvent(new Event('input',{bubbles:true}))
+  }
   $('mdNote').onclick=()=>formatBody('note')
   $('importMD').onclick=()=>$('mdFile').click()
   $('mdFile').onchange=async e=>{

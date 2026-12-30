@@ -17,6 +17,38 @@
   function block(lines,lang='') {
     return '<section class="snippet"><div><span>'+escape(lang||'Code')+'</span><button type="button">コピー</button></div><pre><code>'+escape(lines.join('\n'))+'</code></pre></section>'
   }
+  function cells(line){
+    const s=line.trim()
+    if(!s.includes('|'))return null
+    const parts=[]
+    let field=''
+    for(let i=s.startsWith('|')?1:0;i<s.length;i++){
+      if(s[i]==='\\' && s[i+1]==='|'){field+='|';i++}
+      else if(s[i]==='|'){parts.push(field.trim());field=''}
+      else field+=s[i]
+    }
+    if(field||!s.endsWith('|'))parts.push(field.trim())
+    return parts.length>1 || (s.startsWith('|')&&parts.length)?parts:null
+  }
+  function readTable(lines,start){
+    const divider=lines[start+1]
+    if(!divider || !divider.includes('|') || !/^ {0,3}[:| -]+$/.test(divider))return null
+    const headers=cells(lines[start]), marks=cells(divider)
+    if(!headers||!marks||headers.length!==marks.length||!marks.every(s=>/^:?-{3,}:?$/.test(s)))return null
+    const align=marks.map(m=>m.endsWith(':')?(m.startsWith(':')?'center':'right'):'left')
+    function row(values,header){
+      const tag=header?'th':'td'
+      return '<tr>'+align.map((a,k)=>'<'+tag+(header?' scope="col"':'')+' class="col-'+a+'">'+inline(values[k]??'')+'</'+tag+'>').join('')+'</tr>'
+    }
+    let end=start+2,rows=[]
+    while(end<lines.length && !/^(?:    |```|#{1,3} |[-*] |> )/.test(lines[end])){
+      const values=cells(lines[end])
+      if(!values || values.length>headers.length)break
+      rows.push(row(values,false))
+      end++
+    }
+    return {end,html:'<div class="md-table" tabindex="0" role="region" aria-label="表"><table><thead>'+row(headers,true)+'</thead><tbody>'+rows.join('')+'</tbody></table></div>'}
+  }
   window.blogHTML = body => {
     const lines=body.replace(/\r\n?/g,'\n').split('\n'), out=[], toc=[]
     let paragraph=[]
@@ -44,6 +76,10 @@
         const code=[line.slice(4)]
         while(i<lines.length && lines[i].startsWith('    ')) code.push(lines[i++].slice(4))
         out.push(block(code))
+      } else if(line.includes('|') && (m=readTable(lines,i-1))){
+        flush()
+        out.push(m.html)
+        i=m.end
       } else if((m=line.match(/^(#{1,3}) +(.+)/))){
         flush()
         heading(m[1].length===3?'h4':'h3',m[2])
