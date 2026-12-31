@@ -56,8 +56,7 @@ def page(template, p, slug, root):
         '<script src="photos.js"></script><script src="gallery.js"></script>','')
 
 
-def build():
-    posts = load_posts(TARGET.read_text(encoding='utf-8-sig'))
+def plan(posts):
     mapping = routes(posts)
     root = site_url()
     template = (DOCS/'index.html').read_text(encoding='utf8')
@@ -80,6 +79,12 @@ def build():
     if MAP.exists() and not MAP.read_text(encoding='utf8').startswith(PREFIX):
         raise ValueError('既存ファイルと衝突 → '+str(MAP))
     files[MAP] = PREFIX+json.dumps(dict(root=root,slugs=mapping),indent=2)+';\n'
+    return files, stale
+
+
+def build():
+    posts = load_posts(TARGET.read_text(encoding='utf-8-sig'))
+    files, stale = plan(posts)
     for path, html in files.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         if not path.exists() or path.read_text(encoding='utf8') != html:
@@ -88,7 +93,7 @@ def build():
         path.unlink()
         if not any(path.parent.iterdir()):
             path.parent.rmdir()
-    print('公開ページを生成 ·',len(posts),'記事 ·',root)
+    print('公開ページを生成 ·',len(posts),'記事 ·',site_url())
 
 
 if __name__ == '__main__':

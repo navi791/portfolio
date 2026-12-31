@@ -73,7 +73,7 @@
         }
         const result=serialize(kept)
         if(mode==='disk'){
-          const hint='以前のサーバーを終了し、python3 blog-kit/serve.py で起動してね。'
+          const hint='以前のサーバーを終了し、python3 navi.py で起動してね。'
           dialog.querySelectorAll('button,input').forEach(e=>e.disabled=true)
           notice.textContent='保存中…'
           let payload

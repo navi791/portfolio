@@ -31,3 +31,11 @@ navi-recipe*.json
 ._*
 *.swp
 *~
+
+# Images selected for navi.log under the public photo folder
+!/docs/photos/*.[jJ][pP][gG]
+!/docs/photos/*.[jJ][pP][eE][gG]
+!/docs/photos/*.[pP][nN][gG]
+!/docs/photos/*.[wW][eE][bB][pP]
+!/docs/reader-night.png
+/blog-kit/__pycache__/

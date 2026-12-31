@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'">
 <title>navi. photo lab</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#10111c;color:#f4f3fc;font:15px/1.6 system-ui,'Hiragino Sans',sans-serif;color-scheme:dark;--line:#34354a;--violet:#c0aaff;--muted:#b5b6cc}
@@ -77,6 +77,8 @@ input:not([type=range]):not([type=file]){border:1px solid #414258;background:#10
 <div class="pair"><label class="field">形式<select id="format"><option value="webp">WebP</option><option value="jpeg">JPEG</option></select></label><label class="field">長辺<select id="limit"><option>1200</option><option selected>2048</option><option>3072</option><option>4096</option></select></label></div>
 <label class="slider"><span class="row">画質<output id="qualityText">92%</output></span><input id="quality" type="range" value="92" min="50" max="100"></label>
 <small id="fileName"></small><button id="download" class="primary wide">画像を保存</button>
+<button id="toStudio" hidden class="primary wide">写真一覧に追加</button>
+<a id="backStudio" hidden href="/studio.html#photos">← Studio に戻る</a>
 <div id="report" role="status" class="muted"></div><a class="btn wide" id="retry" hidden>保存し直す</a>
 </section></aside></main>
 <dialog id="selector" aria-labelledby="frameTitle">
@@ -436,7 +438,12 @@ function fileInfo(){
  $('qualityText').textContent=$('quality').value+'%'
 }
 for(const el of $('export').querySelectorAll('input,select'))el.oninput=fileInfo
-$('download').onclick=async()=>{
+const studioMode=new URLSearchParams(location.search).get('studio')==='1'
+$('toStudio').hidden=$('backStudio').hidden=!studioMode
+$('toStudio').onclick=()=>exportImage(true)
+$('download').onclick=()=>exportImage(false)
+async function exportImage(toStudio){
+ if(!source||$('download').disabled)return
  const version=rev,copy={...params},original=source,rect=cropRect(source),base=filename(),type=$('format').value,q=Number($('quality').value)/100,limit=Number($('limit').value)
  const report=$('report'),a=$('retry')
  if(new TextEncoder().encode(base).length>240){report.textContent='タイトル・撮影場所・タグを短くしてください。';return}
@@ -451,6 +458,17 @@ $('download').onclick=async()=>{
    if(!blob||!blob.size||!['image/jpeg','image/webp'].includes(blob.type))throw Error()
    if(rev!==version){report.textContent='設定が変わりました。もう一度保存してください。';return}
    const name=base+(blob.type==='image/webp'?'.webp':'.jpg')
+   if(toStudio){
+     if(!confirm(name+' を docs/photos に追加する？場所・タグも公開対象になるよ。')){report.textContent='追加をキャンセルしたよ。';return}
+     try{
+       const res=await fetch('/_studio/upload',{method:'POST',headers:{'X-Navi-Studio':'1','X-Navi-Name':encodeURIComponent(name)},body:blob})
+       if(!res.headers.get('content-type')?.includes('json'))throw Error('python3 navi.py で起動してね。')
+       const result=await res.json()
+       if(!res.ok)throw Error(result.error)
+       report.textContent='写真一覧に追加したよ。 '+name
+     }catch(err){report.textContent=err.message}
+     return
+   }
    if(saveURL)URL.revokeObjectURL(saveURL)
    a.download=name;a.href=saveURL=URL.createObjectURL(blob);a.hidden=false
    report.textContent=(blob.type!=='image/'+type?'WebP出力非対応のためJPEGで保存。 ':'')+name+' · '+Math.ceil(blob.size/1024)+' KB'

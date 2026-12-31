@@ -72,6 +72,13 @@ function slugError(p){
     return '別の記事で使用中のURLだよ'
   return ''
 }
+function rememberEdit(id){
+  try{
+    const recent=JSON.parse(localStorage.naviRecent||'{}')
+    recent[id]=Date.now()
+    localStorage.naviRecent=JSON.stringify(recent)
+  }catch{}
+}
 function editor(id){
   const current=all().find(x=>x.id===id)||{id:'post-'+Date.now(),title:'',date:new Date().toLocaleDateString('sv-SE'),tags:[],body:'',art:'cli'}
   openModal('記事を書く',`<form id="writer">
@@ -107,6 +114,7 @@ function editor(id){
     <div class="split"><label>本文 · Markdown<textarea required name="body" placeholder="見出しから書き始めても大丈夫だよ。"></textarea></label>
     <div>プレビュー<span class="sub" id="count"></span><article class="prose" id="live"></article></div></div>
     <div class="tools"><button class="outline primary">下書きを保存</button>
+    <button id="studioSave" class="outline primary" type="button">公開用に保存</button>
     <button id="publishJS" type="button" class="outline">この1本を反映した posts.js を出力</button>
     <output id="status" role="status"></output></div>
     <p class="sub">下書きはこのブラウザに保存。記事 ID が同じなら更新、別の ID なら新規追加。公開にはファイルの反映と push が必要だよ。</p>
@@ -238,6 +246,7 @@ function editor(id){
     if(draft().some(d=>d.id===p.id)&&!confirm('同じ ID の下書きを更新する？')) return
     try{localStorage.naviDrafts=JSON.stringify([p,...draft().filter(x=>x.id!==p.id)])}
     catch{alert('保存できなかったよ。.md を保存してね');return}
+    rememberEdit(p.id)
     dirty=false
     location.hash='post-'+p.id
   }
@@ -250,6 +259,40 @@ function editor(id){
     }
     arr=ready
     downloadBlog('posts.js','window.posts='+JSON.stringify(arr,null,2)+';\n')
+  }
+  $('studioSave').onclick=async()=>{
+    if(!check())return
+    const p=data(),old=posts.find(x=>x.id===p.id)
+    const warn=old&&currentSlug(old)!==p.slug?'（以前の slug のページは削除されます）':''
+    if(!confirm('「'+p.title+'」を公開用に保存して記事ページを更新する？'+warn+' 同じ ID の下書きは保存後に一覧から外れるよ。GitHub には送信しないよ。'))return
+    const before=localStorage.naviDrafts
+    const locked=modal.oncancel
+    modal.oncancel=e=>e.preventDefault()
+    const controls=Array.from(form.elements).filter(x=>!x.disabled)
+    controls.forEach(x=>x.disabled=true)
+    status.textContent='保存中…'
+    try{
+      const res=await fetch('/_studio/save',{method:'POST',headers:{'Content-Type':'application/json','X-Navi-Studio':'1'},body:JSON.stringify({post:p,expected:posts})})
+      if(!res.headers.get('content-type')?.includes('json'))throw Error('python3 navi.py でサーバーを起動してね。')
+      const result=await res.json()
+      if(!res.ok)throw Error(result.error)
+      posts.splice(0,posts.length,p,...posts.filter(x=>x.id!==p.id))
+      if(window.naviRoutes)window.naviRoutes.slugs=result.slugs
+      rememberEdit(p.id)
+      dirty=false
+      let note='保存完了。'
+      try{
+        if(before===localStorage.naviDrafts){
+          const keep=draft().filter(x=>x.id!==p.id)
+          if(keep.length!==draft().length)localStorage.naviDrafts=JSON.stringify(keep)
+        }else note+='別タブの下書きは残したよ。'
+      }catch{note+='下書きは残っているよ。'}
+      status.textContent=note
+      const link=document.createElement('a')
+      link.textContent='プレビュー ↗';link.href='/docs/blog/'+p.slug+'/';link.target='_blank';link.rel='noopener'
+      status.append(link)
+    }catch(err){status.textContent=err.message}
+    finally{modal.oncancel=locked;controls.forEach(x=>x.disabled=false)}
   }
   $('publishJS').onclick=()=>{
     if(!check())return
@@ -278,3 +321,6 @@ if(modal.open)modal.close()
 modal.onclose=()=>{if(/^#write/.test(location.hash))history.replaceState(null,'','#blog')}
 modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left)modal.close()}
 window.onhashchange=route;route()
+window.addEventListener('DOMContentLoaded',()=>{
+  if(location.hash==='#manage')$('manage-open')?.click()
+})
