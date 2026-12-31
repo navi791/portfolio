@@ -106,7 +106,7 @@
         out.push('<'+tag+'>'+items.map(s=>'<li>'+inline(s.replace(prefix,''))+'</li>').join('')+'</'+tag+'>')
       } else {
         if(paragraph.length && /^(?:　|（)/.test(line))flush()
-        paragraph.push(line.replace(/^　/,''))
+        paragraph.push(line)
       }
     }
     flush()
