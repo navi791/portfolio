@@ -3,7 +3,8 @@ window.posts=[
     "title": "MacBookを3ヶ月使ってみて",
     "summary": "ノートパソコンを買い替えるにあたって、MacBookを3ヶ月使ってみてよかったと思う点と、気になっている点をまとめたものです。",
     "tags": [
-      "PC"
+      "MacBook",
+      "Windows"
     ],
     "date": "2026-12-30",
     "id": "post-1798642110932",
