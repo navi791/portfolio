@@ -108,10 +108,13 @@ function editor(id){
       <button type="button" class="outline" id="mdMinor">小見出し</button>
       <button type="button" class="outline" id="mdStrong">太字</button>
       <button type="button" class="outline" id="mdTable" title="カーソル位置に2列の表を挿入">表を挿入</button>
+      <button type="button" class="outline" id="mdImage">画像を挿入</button>
+      <input type="file" id="imageFiles" hidden multiple accept="image/png,image/jpeg,image/webp,image/gif">
       <button type="button" class="outline" id="mdNote">💡 補足</button>
       <span class="sub">本文を選択して使えます</span>
     </div>
-    <div class="split"><label>本文 · Markdown<textarea required name="body" placeholder="見出しから書き始めても大丈夫だよ。"></textarea></label>
+    <div class="sub" id="imageNotice" role="status">本文に画像をペースト・ドロップできます。下書き中も画像は docs/images/ に保存されます。</div>
+    <div class="split"><label>本文 · Markdown<textarea aria-describedby="imageNotice" required name="body" placeholder="見出しから書き始めても大丈夫だよ。"></textarea></label>
     <div>プレビュー<span class="sub" id="count"></span><article class="prose" id="live"></article></div></div>
     <div class="tools"><button class="outline primary">下書きを保存</button>
     <button id="studioSave" class="outline primary" type="button">公開用に保存</button>
@@ -218,6 +221,81 @@ function editor(id){
     box.setSelectionRange(first,first+2)
     box.dispatchEvent(new Event('input',{bubbles:true}))
   }
+  // Keep the editor selection and let the normal input event refresh the preview.
+  const body=fields.namedItem('body'), picker=$('imageFiles'), notice=$('imageNotice')
+  const imageButton=$('mdImage')
+  let inserting=false
+  async function insertImages(files){
+    if(!files.length || inserting || body.disabled)return
+    const start=body.selectionEnd, original=body.value
+    const controls=Array.from(form.elements).filter(x=>!x.disabled && x!==body)
+    inserting=true
+    body.readOnly=true
+    controls.forEach(x=>x.disabled=true)
+    const blocks=[]
+    let error=''
+    try{
+      for(const file of files){
+        notice.textContent='画像を保存中… '+(blocks.length+1)+' / '+files.length
+        if(file.size>32*1024*1024)throw Error('画像は1枚32 MiB以内にしてね。')
+        if(!/^image\/(png|jpeg|webp|gif)$/i.test(file.type))throw Error('PNG・JPEG・WebP・GIF に対応しているよ。')
+        const url=URL.createObjectURL(file)
+        try{
+          const img=new Image()
+          img.src=url
+          await img.decode()
+        }catch{throw Error('画像を読み込めなかったよ。')}
+        finally{URL.revokeObjectURL(url)}
+        const res=await fetch('/_studio/image',{method:'POST',headers:{'X-Navi-Studio':'1'},body:file})
+        if(!res.headers.get('content-type')?.includes('json'))throw Error('python3 navi.py でStudioを再起動してね。')
+        const result=await res.json()
+        if(!res.ok)throw Error(res.status===404?'Studioを再起動してね。':result.error)
+        if(!/^images\/article-[a-f0-9]{24}\.(png|jpg|webp|gif)$/.test(result.src))throw Error('画像の保存先を確認してね。')
+        blocks.push('![画像の説明]('+result.src+')')
+      }
+    }catch(e){error=e instanceof TypeError?'Studioとの通信に失敗したよ。python3 navi.py の起動を確認してね。':e.message}
+    finally{
+      inserting=false
+      body.readOnly=false
+      controls.forEach(x=>x.disabled=false)
+    }
+    if(!body.isConnected)return
+    if(blocks.length){
+      const pos=body.value===original?start:body.selectionEnd
+      const left=body.value.slice(0,pos),right=body.value.slice(pos)
+      const before=!left||left.endsWith('\n\n')?'':left.endsWith('\n')?'\n':'\n\n'
+      const after=right.startsWith('\n\n')?'':right.startsWith('\n')?'\n':'\n\n'
+      body.focus()
+      body.setRangeText(before+blocks.join('\n\n')+after,pos,pos,'end')
+      body.dispatchEvent(new Event('input',{bubbles:true}))
+    }
+    notice.textContent=(blocks.length?blocks.length+'枚を docs/images/ に保存。「画像の説明」を書き換えてね。 ':'')+error
+  }
+  imageButton.onclick=()=>picker.click()
+  picker.onchange=()=>{
+    const files=Array.from(picker.files)
+    picker.value=''
+    insertImages(files)
+  }
+  body.onpaste=e=>{
+    const files=Array.from(e.clipboardData?.files||[]).filter(f=>f.type.startsWith('image/'))
+    if(!files.length)return
+    e.preventDefault()
+    insertImages(files)
+  }
+  body.ondragover=e=>{
+    if(!Array.from(e.dataTransfer.types).includes('Files'))return
+    e.preventDefault()
+    e.dataTransfer.dropEffect='copy'
+    body.classList.add('image-hover')
+  }
+  body.ondragleave=()=>body.classList.remove('image-hover')
+  body.ondrop=e=>{
+    body.classList.remove('image-hover')
+    if(!e.dataTransfer.files.length)return
+    e.preventDefault()
+    insertImages(Array.from(e.dataTransfer.files))
+  }
   $('mdNote').onclick=()=>formatBody('note')
   $('importMD').onclick=()=>$('mdFile').click()
   $('mdFile').onchange=async e=>{
@@ -234,6 +312,7 @@ function editor(id){
   }
   function check(){
     preview()
+    if(inserting)return false
     if(!form.reportValidity()) return false
     const p=data()
     if(!p.title.trim()||!p.body.trim()){alert('タイトルと本文を入力してね');return false}

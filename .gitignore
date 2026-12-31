@@ -39,3 +39,9 @@ navi-recipe*.json
 !/docs/photos/*.[wW][eE][bB][pP]
 !/docs/reader-night.png
 /blog-kit/__pycache__/
+
+# Inline images saved by the Studio article editor
+!/docs/images/article-*.png
+!/docs/images/article-*.jpg
+!/docs/images/article-*.webp
+!/docs/images/article-*.gif

@@ -1,5 +1,6 @@
 """navi.log Studio — python3 navi.py [--no-open]"""
 import sys
+import hashlib
 sys.dont_write_bytecode = True
 import json, os, re, runpy, subprocess, tempfile, webbrowser, unicodedata
 from pathlib import Path
@@ -153,6 +154,30 @@ def upload(name,data):
             raise
 
 
+def article_image(data):
+    # Do not use the client-supplied filename or MIME type as a path.
+    if data.startswith(b'\x89PNG\r\n\x1a\n') and data[12:16]==b'IHDR' and b'IEND' in data[-16:]:
+        ext='png'
+    elif data.startswith(b'\xff\xd8\xff') and data.endswith(b'\xff\xd9'):
+        ext='jpg'
+    elif data[:6] in (b'GIF87a',b'GIF89a') and len(data)>13 and data.endswith(b';'):
+        ext='gif'
+    elif data[:4]==b'RIFF' and data[8:12]==b'WEBP' and data[12:16] in (b'VP8 ',b'VP8L',b'VP8X'):
+        ext='webp'
+    else:
+        raise ValueError('PNG・JPEG・WebP・GIF の画像を選んでね。')
+    name='article-'+hashlib.sha256(data).hexdigest()[:24]+'.'+ext
+    path=DOC/'images'/name
+    check_path(path)
+    path.parent.mkdir(exist_ok=True)
+    if path.exists():
+        if path.read_bytes()!=data:
+            raise ValueError('同名の別ファイルがあるため保存できません。')
+    else:
+        atomic(path,data)
+    return dict(src='images/'+name)
+
+
 class Studio(serve.Handler):
     def send_head(self):
         if self.headers.get('Host')!=serve.HOST:
@@ -170,7 +195,7 @@ class Studio(serve.Handler):
         if (self.headers.get('Host')!=serve.HOST or self.headers.get('Origin')!=serve.ORIGIN or
             self.headers.get('X-Navi-Studio')!='1' or self.headers.get('Transfer-Encoding')):
             return self.reply(403,error='Studio を 127.0.0.1:8000 から開いてね。')
-        if self.path not in ['/_studio/'+k for k in ('state','build','save','photos','upload')]:
+        if self.path not in ['/_studio/'+k for k in ('state','build','save','photos','upload','image')]:
             return self.reply(404,error='操作が見つかりません。')
         action=self.path.split('/')[-1]
         try:
@@ -184,6 +209,8 @@ class Studio(serve.Handler):
             with serve.LOCK:
                 if action=='state':
                     result=state()
+                elif action=='image':
+                    result=article_image(data)
                 elif action=='upload':
                     result=upload(self.headers['X-Navi-Name'],data)
                 else:
