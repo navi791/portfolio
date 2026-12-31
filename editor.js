@@ -28,7 +28,7 @@ function readNote(source, filename){
     if(!match) throw Error('先頭の設定を --- で閉じてね')
     for(const row of match[1].split('\n')){
       if(!row.trim()) continue
-      const pair=row.match(/^(id|date|title|tags|art|summary):\s*(.*)$/)
+      const pair=row.match(/^(id|date|title|tags|art|slug|summary):\s*(.*)$/)
       if(!pair || pair[1] in meta) throw Error('設定を確認してね → '+row)
       const [,key,raw]=pair, value=raw.trim()
       meta[key]=/^["\[]/.test(value)?JSON.parse(value):value
@@ -52,7 +52,7 @@ function readNote(source, filename){
   return {...meta,body}
 }
 function noteText(p){
-  return ['---','id: '+p.id,'title: '+JSON.stringify(p.title),'date: '+p.date,'tags: '+JSON.stringify(p.tags),'art: '+p.art,...(p.summary?['summary: '+JSON.stringify(p.summary)]:[]),'---',p.body].join('\n')
+  return ['---','id: '+p.id,'slug: '+p.slug,'title: '+JSON.stringify(p.title),'date: '+p.date,'tags: '+JSON.stringify(p.tags),'art: '+p.art,...(p.summary?['summary: '+JSON.stringify(p.summary)]:[]),'---',p.body].join('\n')
 }
 function downloadBlog(name,text){
   const a=document.createElement('a')
@@ -60,6 +60,17 @@ function downloadBlog(name,text){
   a.download=name
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+function currentSlug(p){
+  const saved=window.naviRoutes?.slugs?.[p.id]
+  return p.slug || (typeof saved==='string'?saved:p.id.toLowerCase().replaceAll('_','-'))
+}
+function slugError(p){
+  if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(p.slug)||p.slug.length>80)
+    return '半角小文字・数字をハイフンでつないでね（80文字以内）'
+  if([...posts,...draft()].some(x=>x.id!==p.id && currentSlug(x)===p.slug))
+    return '別の記事で使用中のURLだよ'
+  return ''
 }
 function editor(id){
   const current=all().find(x=>x.id===id)||{id:'post-'+Date.now(),title:'',date:new Date().toLocaleDateString('sv-SE'),tags:[],body:'',art:'cli'}
@@ -69,6 +80,8 @@ function editor(id){
     <button type="button" class="outline" id="saveMD">.md を保存</button>
     <span class="sub" id="fileName"></span></div>
     <label>タイトル<input required name="title" maxlength="120" placeholder="記事のタイトル"></label>
+    <label>公開URL（slug）<input name="slug" required maxlength="80" placeholder="macbook-air-3months" autocapitalize="off" spellcheck="false" aria-describedby="slugPreview"></label>
+    <div class="sub" id="slugPreview" style="overflow-wrap:anywhere;margin:4px 0 16px"></div>
     <div class="summary-tools"><label for="summary">一覧の紹介文（任意）</label>
       <button class="outline" type="button" id="useSelection">本文の選択範囲を使う</button>
       <button class="outline" type="button" id="autoSummary">自動に戻す</button></div>
@@ -115,6 +128,9 @@ function editor(id){
   }
   function preview(){
     const p=data()
+    const error=slugError(p)
+    fields.namedItem('slug').setCustomValidity(error)
+    $('slugPreview').textContent=error || (window.naviRoutes?.root||'/')+'blog/'+p.slug+'/'
     if($('chosen').dataset.key!==p.art){
       drawCover($('chosen'),p.art)
       $('chosen').dataset.key=p.art
@@ -126,6 +142,7 @@ function editor(id){
     $('live').innerHTML='<h2>'+esc(p.title||'無題')+'</h2><div class="sub">'+esc([p.date,...p.tags].join('  ·  '))+'</div>'+blogHTML(p.body)
   }
   function fill(p){
+    fields.namedItem('slug').value=p.slug || (posts.some(x=>x.id===p.id)?currentSlug(p):'')
     fields.namedItem('summary').value=p.summary||''
     fields.namedItem('art').value=Object.hasOwn(covers,p.art)?p.art:'cli'
     for(const key of ['title','id','date','body','tags']) fields.namedItem(key).value=Array.isArray(p[key])?p[key].join(', '):p[key]
@@ -208,6 +225,7 @@ function editor(id){
     } catch(err){alert(err.message)}
   }
   function check(){
+    preview()
     if(!form.reportValidity()) return false
     const p=data()
     if(!p.title.trim()||!p.body.trim()){alert('タイトルと本文を入力してね');return false}
@@ -224,7 +242,15 @@ function editor(id){
     location.hash='post-'+p.id
   }
   $('saveMD').onclick=()=>{if(check()){const p=data();downloadBlog(p.id+'.md',noteText(p));status.textContent='.md をダウンロード中'}}
-  const output=arr=>downloadBlog('posts.js','window.posts='+JSON.stringify(arr,null,2)+';\n')
+  const output=arr=>{
+    const ready=arr.map(p=>({...p,slug:currentSlug(p)}))
+    for(const p of ready){
+      const error=slugError(p)
+      if(error){alert(p.title+' · '+error);return}
+    }
+    arr=ready
+    downloadBlog('posts.js','window.posts='+JSON.stringify(arr,null,2)+';\n')
+  }
   $('publishJS').onclick=()=>{
     if(!check())return
     const p=data(), old=posts.find(x=>x.id===p.id)

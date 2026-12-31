@@ -5,9 +5,13 @@ const $=id=>document.getElementById(id), feed=$('feed'),modal=$('modal'),content
 document.querySelectorAll('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin',icon(e.dataset.i)))
 function paint(){document.querySelectorAll('[data-art]').forEach(e=>e.classList.contains('thumb')?drawCover(e,e.dataset.art):art(e,e.dataset.art))}
 paint()
+function postLink(p){
+  const slug=window.naviRoutes?.slugs?.[p.id]
+  return typeof slug==='string'?'blog/'+slug+'/':'#post-'+p.id
+}
 const copyTimers=new WeakMap()
 async function copyLink(hash,b){
-  const url=location.href.split('#')[0]+hash
+  const url=new URL(hash,document.baseURI).href
   try{await navigator.clipboard.writeText(url)}
   catch{prompt('リンクをコピー',url);return}
   if(!b.isConnected)return
@@ -35,12 +39,22 @@ function summaryLine(p){
   const text=cardSummary(p)
   return text?'<p>'+esc(text)+'</p>':''
 }
-function list(arr){feed.innerHTML=arr.map(p=>`<article class="post"><div class="row" style="margin:0;gap:0">${by(p)}<button class="ico" aria-label="記事リンクをコピー" onclick="copyLink('#post-${p.id}',this)">${icon('link')}</button></div><div class="row"><div><h2><a href="#post-${p.id}">${esc(p.title)}</a></h2>${summaryLine(p)}${topics(p)}</div><canvas class="thumb" width="96" height="68" data-art="${p.art}"></canvas></div></article>`).join('');paint()}
+function list(arr){feed.innerHTML=arr.map(p=>`<article class="post"><div class="row" style="margin:0;gap:0">${by(p)}<button class="ico" aria-label="記事リンクをコピー" onclick="copyLink('${postLink(p)}',this)">${icon('link')}</button></div><div class="row"><div><h2><a href="${postLink(p)}">${esc(p.title)}</a></h2>${summaryLine(p)}${topics(p)}</div><canvas class="thumb" width="96" height="68" data-art="${p.art}"></canvas></div></article>`).join('');paint()}
 function openModal(title,html){$('label').textContent=title;content.innerHTML=html;if(!modal.open)modal.showModal();modal.scrollTop=0}
 function search(q=''){openModal('記事を検索','<div class="edit"><input id="query" aria-label="検索キーワード" placeholder="タイトル・本文・タグから検索"><div id="hits"></div></div>')
-let input=$('query');input.value=q;input.oninput=()=>{$('hits').innerHTML=all().filter(p=>[p.title,...p.tags,p.summary||'',p.body].join(' ').toLowerCase().includes(input.value.trim().toLowerCase())).map(p=>'<a href="#post-'+p.id+'" onclick="if(location.hash===this.hash)route()">'+esc(p.title)+'</a>').join('')||'該当する記事はありません。'};input.oninput();input.focus()}
+let input=$('query');input.value=q;input.oninput=()=>{$('hits').innerHTML=all().filter(p=>[p.title,...p.tags,p.summary||'',p.body].join(' ').toLowerCase().includes(input.value.trim().toLowerCase())).map(p=>'<a href="'+postLink(p)+'" onclick="if(location.href===this.href)modal.close()">'+esc(p.title)+'</a>').join('')||'該当する記事はありません。'};input.oninput();input.focus()}
 function route(){
-if(window.readerPage(location.hash.slice(1)||'blog',all(),false))return
+const id=document.documentElement.dataset.article
+const legacy=posts.find(p=>'#post-'+p.id===location.hash)
+if(legacy && !postLink(legacy).startsWith('#')){
+  location.replace(new URL(postLink(legacy),document.baseURI))
+  return
+}
+if(id && !posts.some(p=>p.id===id)){
+  location.replace(new URL('#blog',document.baseURI))
+  return
+}
+if(window.readerPage(id?'post-'+id:location.hash.slice(1)||'blog',all(),false))return
 let hash=location.hash.slice(1)||'blog',tab=['about','work'].includes(hash)?hash:'blog'
 document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+tab))
 if(tab==='work')feed.innerHTML='<section class="prose"><h2>学園祭のWi-Fi運用</h2><p>来場者向けの無線LANを構築・運用しました。ArubaのアクセスポイントとCiscoのスイッチを使い、VLANによるネットワークの分離や端末からの速度測定に取り組みました。</p><h2>ChuNOG8 でのネットワーク構築</h2><p>イベントの通信環境を支えるNOCチームに参加しました。VyOSを使い、BGPの経路交換やDHCPリレー、IPv6のルータ広告を扱いました。</p><h2>ConvivialNet での技術教育</h2><p>大学のネットワーク部でサブリーダーと教育係を務めています。15人が参加した体験会では、LANケーブルを実際に作るプログラムを運営しました。</p></section>'

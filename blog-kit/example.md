@@ -1,5 +1,6 @@
 ---
 id: ospf-lab
+slug: ospf-lab
 title: "OSPFの隣接関係を確認する"
 date: 2026-12-29
 tags: ["OSPF", "Cisco"]

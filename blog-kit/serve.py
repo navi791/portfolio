@@ -80,6 +80,8 @@ def remove(request):
         os.replace(tmp, TARGET)
     finally:
         tmp.unlink(missing_ok=True)
+    from build import build
+    build()
     print('控え', backup.name, flush=True)
     return {'remaining':len(kept), 'backup':Path(backup.name).name}
 

@@ -1,4 +1,6 @@
 """Import selected Markdown posts into the static navi.log feed."""
+import sys
+sys.dont_write_bytecode = True
 import argparse
 import datetime
 import json
@@ -50,7 +52,7 @@ def read_note(path):
             if not row.strip():
                 continue
             key, sep, raw = row.partition(':')
-            if not sep or key not in ('id','title','date','tags','art','summary') or key in meta:
+            if not sep or key not in ('id','title','date','tags','art','slug','summary') or key in meta:
                 raise ValueError('設定を確認してね → '+row)
             raw = raw.strip()
             value = json.loads(raw) if raw.startswith(('"','[')) else raw
@@ -99,9 +101,14 @@ def main():
             raise ValueError('同じ ID があるよ。更新する場合は --update を追加してね → '+key)
         incoming[key] = p
         print('更新' if key in ids else '追加', key, p['title'])
+    from build import routes, build
+    for old in posts:
+        if old['id'] in incoming and old.get('slug'):
+            incoming[old['id']].setdefault('slug',old['slug'])
+    result = list(incoming.values()) + [p for p in posts if p['id'] not in incoming]
+    routes(result)
     if args.check:
         return
-    result = list(incoming.values()) + [p for p in posts if p['id'] not in incoming]
     content = 'window.posts='+json.dumps(result,ensure_ascii=False,indent=2)+';\n'
     with tempfile.NamedTemporaryFile(dir=TARGET.parent,delete=False) as f:
         tmp = Path(f.name)
@@ -114,6 +121,7 @@ def main():
     finally:
         if tmp.exists():
             tmp.unlink()
+    build()
     print('docs/posts.js を更新 · 合計',len(result),'記事')
 
 

@@ -142,7 +142,7 @@
         <details class="reader-mobile"><summary>目次</summary></details>
         ${blogHTML(post.body)}
         <div class="reader-end"><a href="#blog">← 記事一覧</a>${action}</div>
-        ${next?'<a class="reader-next" href="#post-'+esc(next.id)+'"><span><small>次の記事</small>'+esc(next.title)+'</span><span aria-hidden="true">→</span></a>':''}
+        ${next?'<a class="reader-next" href="'+esc(editing?'#post-'+next.id:postLink(next))+'"><span><small>次の記事</small>'+esc(next.title)+'</span><span aria-hidden="true">→</span></a>':''}
       </article><aside class="reader-aside" aria-label="記事の目次">
         <div class="reader-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13"/></svg>目次</div>
         <button class="reader-up" type="button">↑　ページ上部へ</button>
@@ -190,7 +190,7 @@
         else parent.append(menu)
       }
     }
-    if(!editing)find('#reader-copy').onclick=e=>copyLink(location.hash,e.currentTarget)
+    if(!editing)find('#reader-copy').onclick=e=>copyLink(postLink(post),e.currentTarget)
     art(find('.mini'),'fox')
     document.title=post.title+' | navi.log'
     window.scrollTo(0,0)
